@@ -2,3 +2,8 @@ export * from './card/card-number';
 export * from './card/expiry';
 export * from './pricing/checkout-total';
 export * from './transaction/transaction-status';
+export * from './schemas/card.schema';
+export * from './schemas/checkout.schema';
+export * from './schemas/common';
+export * from './schemas/customer.schema';
+export * from './schemas/delivery.schema';
