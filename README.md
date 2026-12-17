@@ -147,6 +147,16 @@ Business errors include a stable `code`, such as `INSUFFICIENT_STOCK`. Request a
 - **Network:** the API has no public address and only accepts traffic from CloudFront. The database only accepts the API, over verified TLS.
 - **Secrets:** they live encrypted in AWS Systems Manager Parameter Store. GitHub deploys with temporary credentials.
 
+### Simulated session
+
+The store has no sign-in, so each purchase is tied to the browser that made it:
+
+1. When a transaction is created, the API returns an `accessToken`, an HMAC of the transaction id signed with a secret only the server knows.
+2. The browser keeps it in `localStorage` and sends it in the `X-Transaction-Token` header to read that purchase.
+3. In a private window or another browser the token is missing, so **My purchases** is empty and the link to a purchase shows "No encontramos este pago" (payment not found). This is expected.
+
+The token opens a single purchase and does not identify a person. A store with accounts would replace it with real authentication.
+
 ## Tests
 
 | Workspace         | Tests | Statements | Branches | Functions |  Lines |
@@ -194,7 +204,7 @@ The settings are listed in `apps/infra/.env.example`.
 - **EC2 instead of Lambda:** the API needs both a private database and internet access, and it runs a recurring job. One small server covers that without cold starts or a managed NAT gateway.
 - **Stock is reserved before charging,** so two customers cannot pay for the last unit at the same time.
 - **Progress survives a refresh,** except for the card details, which are never saved.
-- **Purchases are remembered in the browser,** since the store has no accounts.
+- **Purchases are remembered in the browser,** since the store has no accounts. See [Simulated session](#simulated-session).
 
 ## Credits
 

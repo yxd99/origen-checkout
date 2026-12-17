@@ -147,6 +147,16 @@ Los errores de negocio incluyen un `code` estable, como `INSUFFICIENT_STOCK`. El
 - **Red:** la API no tiene dirección pública y solo acepta tráfico de CloudFront. La base de datos solo acepta a la API, por TLS verificado.
 - **Secretos:** se guardan cifrados en AWS Systems Manager Parameter Store. GitHub despliega con credenciales temporales.
 
+### Sesión simulada
+
+La tienda no tiene inicio de sesión, así que cada compra queda ligada al navegador donde se hizo:
+
+1. Al crear una transacción, la API devuelve un `accessToken`: un HMAC del id de la transacción, firmado con un secreto que solo conoce el servidor.
+2. El navegador lo guarda en `localStorage` y lo envía en el encabezado `X-Transaction-Token` para consultar esa compra.
+3. En una ventana de incógnito o en otro navegador no existe ese token, así que **Mis compras** aparece vacía y el enlace de una compra muestra "No encontramos este pago". Es el comportamiento esperado.
+
+El token da acceso a una sola compra y no identifica a una persona. Una tienda con cuentas lo reemplazaría por autenticación real.
+
 ## Pruebas
 
 | Carpeta           | Pruebas | Sentencias |   Ramas | Funciones |  Líneas |
@@ -194,7 +204,7 @@ La configuración está en `apps/infra/.env.example`.
 - **EC2 en lugar de Lambda:** la API necesita una base de datos privada y salida a internet, y ejecuta una tarea periódica. Un servidor pequeño lo resuelve sin arranques en frío ni un NAT gateway administrado.
 - **Las existencias se reservan antes de cobrar,** así dos clientes no pueden pagar la última unidad al mismo tiempo.
 - **El avance se conserva al recargar la página,** salvo los datos de la tarjeta, que nunca se guardan.
-- **Las compras se recuerdan en el navegador,** porque la tienda no maneja cuentas.
+- **Las compras se recuerdan en el navegador,** porque la tienda no maneja cuentas. Consulte [Sesión simulada](#sesión-simulada).
 
 ## Créditos
 
