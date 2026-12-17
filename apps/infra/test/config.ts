@@ -7,4 +7,5 @@ export const rawConfig: Record<string, string | undefined> = {
   CERTIFICATE_ARN: 'arn:aws:acm:us-east-1:000000000000:certificate/abc',
   GATEWAY_BASE_URL: 'https://gateway.test/v1',
   BUDGET_ALERT_EMAIL: 'alerts@example.com',
+  DEPLOY_REPOSITORY: 'owner@1/shop@2',
 };
