@@ -1,0 +1,13 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
+
+import type { DomainError } from '../../domain/domain-error.js';
+
+const STATUS_BY_CODE: Record<string, HttpStatus> = {
+  PRODUCT_NOT_FOUND: HttpStatus.NOT_FOUND,
+  PERSISTENCE_ERROR: HttpStatus.SERVICE_UNAVAILABLE,
+};
+
+export function toHttpException(error: DomainError): HttpException {
+  const status = STATUS_BY_CODE[error.code] ?? HttpStatus.INTERNAL_SERVER_ERROR;
+  return new HttpException({ code: error.code, message: error.message }, status);
+}
