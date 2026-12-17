@@ -27,9 +27,9 @@
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --radius-s: 0.5rem;
+  --radius-sm: 0.5rem;
   --radius-m: 0.75rem;
-  --radius-l: 1rem;
+  --radius-lg: 1rem;
   --radius-xl: 1.25rem;
 
   --container-page: 72rem;
@@ -96,6 +96,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.02em;
     text-wrap: balance;
