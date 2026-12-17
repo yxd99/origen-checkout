@@ -6,7 +6,7 @@
   "scripts": {
     "synth": "cdk synth --quiet",
     "diff": "cdk diff",
-    "deploy": "cdk deploy --all",
+    "deploy": "cdk deploy PaymentsBudget PaymentsApi PaymentsWeb",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",

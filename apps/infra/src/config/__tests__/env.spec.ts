@@ -20,6 +20,8 @@ describe('loadConfig', () => {
     ['MACHINE_IMAGE_ID', undefined],
     ['BUDGET_ALERT_EMAIL', 'not-an-email'],
     ['MONTHLY_BUDGET_USD', '0'],
+    ['DEPLOY_REPOSITORY', 'owner/shop'],
+    ['DEPLOY_REPOSITORY', 'owner@1/*'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => loadConfig({ ...rawConfig, [name]: value })).toThrow(name);
   });
