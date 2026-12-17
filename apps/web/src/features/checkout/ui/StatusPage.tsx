@@ -70,7 +70,7 @@ export function StatusPage() {
         <div aria-busy="true" className="flex flex-col items-center gap-4">
           <Skeleton className="size-18 rounded-full" />
           <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-40 w-full rounded-l" />
+          <Skeleton className="h-40 w-full rounded-lg" />
         </div>
       )}
     </div>
@@ -128,6 +128,9 @@ function TransactionResult({ transaction }: { transaction: Transaction }) {
         <ButtonLink to={productPath} variant={failure ? 'secondary' : 'primary'}>
           Volver al producto
         </ButtonLink>
+        <ButtonLink to="/compras" variant="ghost">
+          Ver mis compras
+        </ButtonLink>
       </div>
     </>
   );
@@ -183,7 +186,7 @@ function FortuneCookie({ fortune }: { fortune: string }) {
   const open = () => setPhase(prefersStillMotion() ? 'open' : 'opening');
 
   return (
-    <div className="grid min-h-30 place-items-center rounded-l border border-dashed border-[#c9b98f] bg-surface p-5 text-center">
+    <div className="grid min-h-30 place-items-center rounded-lg border border-dashed border-[#c9b98f] bg-surface p-5 text-center">
       <div aria-live="polite" className="col-start-1 row-start-1">
         {phase !== 'closed' && (
           <p className="max-w-104 rounded-m border border-[#e9ddbe] bg-[#fffdf6] px-4 py-3.5 leading-normal motion-safe:animate-slip-unfold">
@@ -197,7 +200,7 @@ function FortuneCookie({ fortune }: { fortune: string }) {
           onClick={open}
           onAnimationEnd={() => opening && setPhase('open')}
           disabled={opening}
-          className="group col-start-1 row-start-1 flex flex-col items-center gap-2 rounded-l text-[0.9375rem] font-semibold text-accent disabled:pointer-events-none"
+          className="group col-start-1 row-start-1 flex flex-col items-center gap-2 rounded-lg text-[0.9375rem] font-semibold text-accent disabled:pointer-events-none"
         >
           <svg
             viewBox="0 0 72 48"
@@ -270,7 +273,7 @@ function PurchaseDetails({ transaction }: { transaction: Transaction }) {
     : 'Tarjeta';
 
   return (
-    <dl className="flex flex-col gap-2.5 rounded-l border border-line bg-surface p-4 text-sm motion-safe:animate-fade-in motion-safe:animate-delay-150">
+    <dl className="flex flex-col gap-2.5 rounded-lg border border-line bg-surface p-4 text-sm motion-safe:animate-fade-in motion-safe:animate-delay-150">
       <Row label="Referencia">
         <span className="font-mono text-[0.8125rem]">{transaction.reference}</span>
       </Row>

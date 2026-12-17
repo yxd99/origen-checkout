@@ -216,6 +216,16 @@ describe('StatusPage', () => {
     expect(screen.getByRole('link', { name: 'Volver a la tienda' })).toHaveAttribute('href', '/');
   });
 
+  it('links to the rest of the purchases', async () => {
+    serve({ body: transaction });
+    renderApp(path, { checkout, purchases });
+
+    expect(await screen.findByRole('link', { name: 'Ver mis compras' })).toHaveAttribute(
+      'href',
+      '/compras',
+    );
+  });
+
   it('does not reveal a payment made from another browser', () => {
     const calls = serve({ body: transaction });
     renderApp(path, { checkout });

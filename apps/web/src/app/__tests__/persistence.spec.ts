@@ -7,6 +7,7 @@ import { itemSelected } from '../../features/checkout/model/checkout.slice';
 import { purchasesCleared } from '../../features/purchases/model/purchases.slice';
 import {
   CHECKOUT_STORAGE_KEY,
+  followPurchases,
   loadCheckout,
   loadPurchases,
   persistCheckout,
@@ -210,6 +211,32 @@ describe('purchase history persistence', () => {
 
       expect(read(storage)).toEqual([]);
     });
+  });
+
+  it('follows the purchases other tabs save or clear', () => {
+    const storage = memoryStorage();
+    const store = makeStore();
+    persistPurchases(store, storage);
+    const stop = followPurchases(store, storage, window);
+    const changeElsewhere = (items: unknown[], key: string | null = PURCHASES_STORAGE_KEY) => {
+      storage.setItem(PURCHASES_STORAGE_KEY, JSON.stringify({ items }));
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    };
+
+    changeElsewhere([purchase]);
+    expect(store.getState().purchases.items).toEqual([purchase]);
+    expect(loadPurchases(storage)).toEqual({ items: [purchase] });
+
+    changeElsewhere([], CHECKOUT_STORAGE_KEY);
+    expect(store.getState().purchases.items).toEqual([purchase]);
+
+    storage.data.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    expect(store.getState().purchases.items).toEqual([]);
+
+    stop();
+    changeElsewhere([purchase]);
+    expect(store.getState().purchases.items).toEqual([]);
   });
 
   it('keeps working when the browser refuses to store purchases', () => {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import type { CheckoutState } from '../features/checkout/model/checkout.slice';
 import type { PurchasesState } from '../features/purchases/model/purchases.slice';
-import { MAX_PURCHASES } from '../features/purchases/model/purchases.slice';
+import { MAX_PURCHASES, purchasesReplaced } from '../features/purchases/model/purchases.slice';
 import type { AppStore, RootState } from './store';
 
 export const CHECKOUT_STORAGE_KEY = 'checkout:v2';
@@ -118,3 +118,16 @@ export const persistPurchases = (store: AppStore, storage: KeyValueStorage): (()
     (state) => state.purchases,
     (previous, current) => mergePurchases(loadPurchases(storage), previous, current),
   );
+
+export const followPurchases = (
+  store: AppStore,
+  storage: KeyValueStorage,
+  source: Pick<Window, 'addEventListener' | 'removeEventListener'>,
+): (() => void) => {
+  const follow = ({ key }: StorageEvent) => {
+    if (key !== null && key !== PURCHASES_STORAGE_KEY) return;
+    store.dispatch(purchasesReplaced(loadPurchases(storage)?.items ?? []));
+  };
+  source.addEventListener('storage', follow);
+  return () => source.removeEventListener('storage', follow);
+};

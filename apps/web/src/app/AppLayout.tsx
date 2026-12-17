@@ -1,12 +1,15 @@
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useMatch } from 'react-router';
 
-import { LockIcon } from '../shared/ui/LockIcon';
+import { ChevronLeft } from '../shared/ui/ChevronLeft';
 import { Logo } from '../shared/ui/Logo';
+import { ReceiptIcon } from '../shared/ui/ReceiptIcon';
 import { STORE_NAME } from './brand';
 
 const CONTAINER = 'mx-auto w-full max-w-page px-4 sm:px-6';
 
 export function AppLayout() {
+  const onPurchases = useMatch('/compras') !== null;
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -19,13 +22,25 @@ export function AppLayout() {
         <div
           className={`${CONTAINER} flex min-h-16 flex-wrap items-center justify-between gap-4 py-2`}
         >
-          <Link to="/" className="rounded-s text-[1.625rem] leading-none no-underline">
+          <Link to="/" className="rounded-sm text-[1.625rem] leading-none no-underline">
             <Logo name={STORE_NAME} />
           </Link>
-          <span className="flex items-center gap-2 text-sm text-muted">
-            <LockIcon />
-            Pago seguro con tarjeta
-          </span>
+          <Link
+            to={onPurchases ? '/' : '/compras'}
+            className="flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-medium no-underline sm:text-[0.9375rem]"
+          >
+            {onPurchases ? (
+              <>
+                <ChevronLeft className="size-4" />
+                Volver a la tienda
+              </>
+            ) : (
+              <>
+                <ReceiptIcon />
+                Mis compras
+              </>
+            )}
+          </Link>
         </div>
       </header>
       <main id="contenido" tabIndex={-1} className={`${CONTAINER} flex-1 py-8 sm:py-12`}>

@@ -15,7 +15,7 @@ export function CardBrandMark({ brand, tone = 'default' }: CardBrandMarkProps) {
       <span
         role="img"
         aria-label="VISA"
-        className="rounded-s bg-[#1a1f71] px-2 py-0.5 text-[0.8125rem] font-bold tracking-wider text-surface italic"
+        className="rounded-sm bg-[#1a1f71] px-2 py-0.5 text-[0.8125rem] font-bold tracking-wider text-surface italic"
       >
         VISA
       </span>

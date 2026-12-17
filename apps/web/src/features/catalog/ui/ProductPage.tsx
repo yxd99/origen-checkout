@@ -122,7 +122,7 @@ function ProductDetail({ product }: { product: Product }) {
 
           <section
             aria-label="Resumen de la compra"
-            className="flex flex-col gap-4 rounded-l border border-line bg-surface p-5"
+            className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5"
           >
             {config.data ? (
               <OrderTotals

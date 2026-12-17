@@ -8,7 +8,13 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 
-import { loadCheckout, loadPurchases, persistCheckout, persistPurchases } from './app/persistence';
+import {
+  followPurchases,
+  loadCheckout,
+  loadPurchases,
+  persistCheckout,
+  persistPurchases,
+} from './app/persistence';
 import { routes } from './app/routes';
 import { makeStore } from './app/store';
 
@@ -23,6 +29,7 @@ const store = makeStore({
 });
 persistCheckout(store, sessionStorage);
 persistPurchases(store, localStorage);
+followPurchases(store, localStorage, window);
 
 createRoot(root).render(
   <StrictMode>

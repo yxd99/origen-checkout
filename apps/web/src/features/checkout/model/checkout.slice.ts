@@ -1,6 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
+import { purchasesCleared } from '../../purchases/model/purchases.slice';
+
 export interface CheckoutItem {
   productId: string;
   variantId: string;
@@ -66,6 +68,11 @@ const checkoutSlice = createSlice({
     checkoutReset(state) {
       return { ...initialState, contact: state.contact };
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(purchasesCleared, (state) =>
+      state.transactionId ? { ...initialState, contact: state.contact } : state,
+    );
   },
 });
 
