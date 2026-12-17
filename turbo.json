@@ -8,7 +8,8 @@
     },
     "build": {
       "dependsOn": ["^build", "db:generate"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["VITE_*"]
     },
     "typecheck": {
       "dependsOn": ["^build", "db:generate"]
