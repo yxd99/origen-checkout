@@ -1,7 +1,7 @@
 import type { CreateTransactionRequest } from '@repo/shared';
 
 import { CreateTransactionUseCase } from '../../src/checkout/application/create-transaction.use-case';
-import type { Product } from '../../src/products/domain/product';
+import type { Product, ProductVariant } from '../../src/products/domain/product';
 import type { ProductRepository } from '../../src/products/domain/product.repository';
 import { persistenceError } from '../../src/shared/domain/domain-error';
 import { AsyncResult, err, ok } from '../../src/shared/domain/result';
@@ -21,26 +21,45 @@ import type {
   TransactionRepository,
 } from '../../src/checkout/domain/transaction.repository';
 
-export const coffee: Product = {
-  id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',
-  slug: 'cafe-sierra-nevada-500g',
-  name: 'Café Sierra Nevada 500 g',
-  description: 'Café de origen',
-  imageUrl: '/images/products/cafe-sierra-nevada-500g.webp',
+export const coffeeVariant: ProductVariant = {
+  id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9c03',
+  sku: 'cafe-sierra-nevada-500g-grano',
+  options: [
+    { name: 'Presentación', value: '500 g' },
+    { name: 'Molienda', value: 'En grano' },
+  ],
   priceInCents: 4_800_000,
-  currency: 'COP',
   stock: 3,
 };
 
+export const coffee: Product = {
+  id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',
+  slug: 'cafe-sierra-nevada',
+  name: 'Café Sierra Nevada',
+  description: 'Café de origen',
+  imageUrl: '/images/products/cafe-sierra-nevada.webp',
+  currency: 'COP',
+  variants: [coffeeVariant],
+};
+
 export class InMemoryProducts implements ProductRepository {
-  readonly items = new Map<string, Product>([[coffee.id, { ...coffee }]]);
+  readonly variants = new Map<string, ProductVariant>([[coffeeVariant.id, { ...coffeeVariant }]]);
+
+  private product(): Product {
+    return { ...coffee, variants: [...this.variants.values()] };
+  }
 
   findAll() {
-    return AsyncResult.from(ok([...this.items.values()]));
+    return AsyncResult.from(ok([this.product()]));
   }
 
   findById(id: string) {
-    return AsyncResult.from(ok(this.items.get(id) ?? null));
+    return AsyncResult.from(ok(id === coffee.id ? this.product() : null));
+  }
+
+  findVariant(variantId: string) {
+    const variant = this.variants.get(variantId);
+    return AsyncResult.from(ok(variant ? { product: this.product(), variant } : null));
   }
 }
 
@@ -53,16 +72,19 @@ export class InMemoryTransactions implements TransactionRepository {
   constructor(private readonly products: InMemoryProducts) {}
 
   createPending(draft: PendingTransactionDraft) {
-    const product = this.products.items.get(draft.productId);
-    if (!product || product.stock < draft.quantity) {
-      return AsyncResult.from(err(insufficientStock(draft.productId)));
+    const variant = this.products.variants.get(draft.variantId);
+    if (!variant || variant.stock < draft.quantity) {
+      return AsyncResult.from(err(insufficientStock(draft.variantId)));
     }
-    product.stock -= draft.quantity;
+    variant.stock -= draft.quantity;
     this.sequence += 1;
     const transaction: Transaction = {
       id: `0193f1a2-0000-7000-8000-00000000000${this.sequence}`,
       reference: draft.reference,
       productId: draft.productId,
+      variantId: draft.variantId,
+      productName: draft.productName,
+      variantLabel: draft.variantLabel,
       quantity: draft.quantity,
       unitPriceInCents: draft.unitPriceInCents,
       productAmountInCents: draft.productAmountInCents,
@@ -132,8 +154,8 @@ export class InMemoryTransactions implements TransactionRepository {
     const current = this.items.get(id);
     if (!current || current.status !== 'PENDING') return this.update(id, {});
     if (outcome.status !== 'APPROVED') {
-      const product = this.products.items.get(current.productId);
-      if (product) product.stock += current.quantity;
+      const variant = this.products.variants.get(current.variantId);
+      if (variant) variant.stock += current.quantity;
     }
     return this.update(id, {
       ...outcome,
@@ -213,13 +235,12 @@ export class FakeGateway implements PaymentGateway {
 export const checkoutFees = { baseFeeInCents: 200_000, deliveryFeeInCents: 1_000_000 };
 
 export const checkoutRequest: CreateTransactionRequest = {
-  productId: coffee.id,
+  variantId: coffeeVariant.id,
   quantity: 2,
   customer: { fullName: 'Yesid Hernandez', email: 'yesid@example.com', phoneNumber: '3001234567' },
   delivery: {
     addressLine1: 'Calle 10 # 20-30',
-    city: 'Armenia',
-    region: 'Quindío',
+    municipalityCode: '63001',
     phoneNumber: '3001234567',
   },
   payment: {
@@ -241,6 +262,6 @@ export function checkoutWorld() {
     checkoutFees,
     () => 'ORD-TEST',
   );
-  const stock = () => products.items.get(coffee.id)?.stock;
+  const stock = () => products.variants.get(coffeeVariant.id)?.stock;
   return { products, transactions, gateway, createTransaction, stock };
 }

@@ -15,6 +15,23 @@ export class TransactionResponse {
   @ApiProperty({ format: 'uuid' })
   productId!: string;
 
+  @ApiProperty({ format: 'uuid' })
+  variantId!: string;
+
+  @ApiProperty({
+    example: 'Café Sierra Nevada',
+    description: 'Product name when the order was placed',
+  })
+  productName!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '500 g · En grano',
+    description: 'Chosen variant options; null for single-presentation products',
+  })
+  variantLabel!: string | null;
+
   @ApiProperty({ example: 2 })
   quantity!: number;
 

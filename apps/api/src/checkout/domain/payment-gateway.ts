@@ -2,6 +2,7 @@ import type { TransactionStatus } from '@repo/shared';
 
 import type { DomainError } from '../../shared/domain/domain-error';
 import type { AsyncResult } from '../../shared/domain/result';
+import type { DeliveryAddress } from './transaction';
 
 export const PAYMENT_GATEWAY = Symbol('PaymentGateway');
 
@@ -12,14 +13,8 @@ export interface AcceptanceTokens {
   personalDataAuthPermalink: string;
 }
 
-export interface ShippingDetails {
+export interface ShippingDetails extends DeliveryAddress {
   recipientName: string;
-  addressLine1: string;
-  addressLine2?: string | undefined;
-  city: string;
-  region: string;
-  postalCode?: string | undefined;
-  phoneNumber: string;
 }
 
 export interface CardPaymentRequest {

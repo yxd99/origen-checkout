@@ -11,8 +11,7 @@ const customer = {
 };
 const delivery = {
   addressLine1: 'Calle 10 # 20-30',
-  city: 'Armenia',
-  region: 'Quindío',
+  municipalityCode: '63001',
   phoneNumber: '3001234567',
 };
 
@@ -33,6 +32,12 @@ describe('deliverySchema', () => {
     expect(deliverySchema.safeParse(delivery).success).toBe(true);
   });
 
+  it('rejects a municipality code that is not in DIVIPOLA', () => {
+    const result = deliverySchema.safeParse({ ...delivery, municipalityCode: '63999' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe('Select a valid city');
+  });
+
   it('rejects a short address line', () => {
     expect(deliverySchema.safeParse({ ...delivery, addressLine1: 'Cl 1' }).success).toBe(false);
   });
@@ -40,7 +45,7 @@ describe('deliverySchema', () => {
 
 describe('createTransactionSchema', () => {
   const request = {
-    productId: '7f0c3a52-7d8e-4c1f-9a35-2f6f5d3c9b10',
+    variantId: '7f0c3a52-7d8e-4c1f-9a35-2f6f5d3c9b10',
     quantity: 1,
     customer,
     delivery,

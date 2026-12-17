@@ -27,6 +27,7 @@ const paymentRequest: CardPaymentRequest = {
   shipping: {
     recipientName: 'Yesid Hernandez',
     addressLine1: 'Calle 10 # 20-30',
+    municipalityCode: '63001',
     city: 'Armenia',
     region: 'Quindío',
     phoneNumber: '3001234567',

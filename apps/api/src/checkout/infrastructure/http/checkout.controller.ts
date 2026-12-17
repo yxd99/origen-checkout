@@ -8,6 +8,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiServiceUnavailableResponse,
+  ApiUnprocessableEntityResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import type { CreateTransactionRequest } from '@repo/shared';
@@ -56,8 +57,9 @@ export class CheckoutController {
   @ApiHeader({ name: 'Idempotency-Key', required: false })
   @ApiCreatedResponse({ type: TransactionResponse })
   @ApiBadRequestResponse({ description: 'Validation failed' })
-  @ApiNotFoundResponse({ description: 'PRODUCT_NOT_FOUND' })
+  @ApiNotFoundResponse({ description: 'PRODUCT_VARIANT_NOT_FOUND' })
   @ApiConflictResponse({ description: 'INSUFFICIENT_STOCK' })
+  @ApiUnprocessableEntityResponse({ description: 'MUNICIPALITY_NOT_FOUND' })
   create(
     @Body(new ZodValidationPipe(createTransactionSchema)) body: CreateTransactionRequest,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
