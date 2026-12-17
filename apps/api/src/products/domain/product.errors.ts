@@ -1,4 +1,4 @@
-import type { DomainError } from '../../shared/domain/domain-error.js';
+import type { DomainError } from '../../shared/domain/domain-error';
 
 export type ProductNotFoundError = DomainError<'PRODUCT_NOT_FOUND'>;
 

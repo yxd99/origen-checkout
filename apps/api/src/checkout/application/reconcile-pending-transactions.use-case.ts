@@ -1,10 +1,10 @@
 import { TransactionStatus } from '@repo/shared';
 
-import type { PersistenceError } from '../../shared/domain/domain-error.js';
-import type { AsyncResult } from '../../shared/domain/result.js';
-import type { Transaction } from '../domain/transaction.js';
-import type { TransactionRepository } from '../domain/transaction.repository.js';
-import type { GetTransactionUseCase } from './get-transaction.use-case.js';
+import type { PersistenceError } from '../../shared/domain/domain-error';
+import type { AsyncResult } from '../../shared/domain/result';
+import type { Transaction } from '../domain/transaction';
+import type { TransactionRepository } from '../domain/transaction.repository';
+import type { GetTransactionUseCase } from './get-transaction.use-case';
 
 export const RECONCILE_AFTER_MS = 60 * 1000;
 export const RECONCILE_BATCH_SIZE = 50;

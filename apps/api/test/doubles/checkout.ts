@@ -1,25 +1,25 @@
 import type { CreateTransactionRequest } from '@repo/shared';
 
-import { CreateTransactionUseCase } from '../../src/checkout/application/create-transaction.use-case.js';
-import type { Product } from '../../src/products/domain/product.js';
-import type { ProductRepository } from '../../src/products/domain/product.repository.js';
-import { persistenceError } from '../../src/shared/domain/domain-error.js';
-import { AsyncResult, err, ok } from '../../src/shared/domain/result.js';
-import { insufficientStock } from '../../src/checkout/domain/checkout.errors.js';
+import { CreateTransactionUseCase } from '../../src/checkout/application/create-transaction.use-case';
+import type { Product } from '../../src/products/domain/product';
+import type { ProductRepository } from '../../src/products/domain/product.repository';
+import { persistenceError } from '../../src/shared/domain/domain-error';
+import { AsyncResult, err, ok } from '../../src/shared/domain/result';
+import { insufficientStock } from '../../src/checkout/domain/checkout.errors';
 import type {
   AcceptanceTokens,
   CardPaymentRequest,
   GatewayPayment,
   PaymentGateway,
   PaymentGatewayError,
-} from '../../src/checkout/domain/payment-gateway.js';
-import type { Transaction } from '../../src/checkout/domain/transaction.js';
+} from '../../src/checkout/domain/payment-gateway';
+import type { Transaction } from '../../src/checkout/domain/transaction';
 import type {
   GatewayAttachment,
   PendingTransactionDraft,
   TransactionOutcome,
   TransactionRepository,
-} from '../../src/checkout/domain/transaction.repository.js';
+} from '../../src/checkout/domain/transaction.repository';
 
 export const coffee: Product = {
   id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',

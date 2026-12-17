@@ -5,17 +5,17 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import request from 'supertest';
 
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
-import { PAYMENT_GATEWAY } from '../src/checkout/domain/payment-gateway.js';
-import { TRANSACTION_REPOSITORY } from '../src/checkout/domain/transaction.repository.js';
-import { PRODUCT_REPOSITORY } from '../src/products/domain/product.repository.js';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
+import { PAYMENT_GATEWAY } from '../src/checkout/domain/payment-gateway';
+import { TRANSACTION_REPOSITORY } from '../src/checkout/domain/transaction.repository';
+import { PRODUCT_REPOSITORY } from '../src/products/domain/product.repository';
 import {
   checkoutRequest,
   FakeGateway,
   InMemoryProducts,
   InMemoryTransactions,
-} from './doubles/checkout.js';
+} from './doubles/checkout';
 
 const products = new InMemoryProducts();
 const transactions = new InMemoryTransactions(products);

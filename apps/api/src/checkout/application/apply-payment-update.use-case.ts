@@ -1,15 +1,15 @@
-import type { PersistenceError } from '../../shared/domain/domain-error.js';
-import { AsyncResult, err, ok } from '../../shared/domain/result.js';
-import type { PaymentAmountMismatchError } from '../domain/checkout.errors.js';
-import { paymentAmountMismatch } from '../domain/checkout.errors.js';
+import type { PersistenceError } from '../../shared/domain/domain-error';
+import { AsyncResult, err, ok } from '../../shared/domain/result';
+import type { PaymentAmountMismatchError } from '../domain/checkout.errors';
+import { paymentAmountMismatch } from '../domain/checkout.errors';
 import type {
   GatewayPayment,
   PaymentGateway,
   PaymentGatewayError,
-} from '../domain/payment-gateway.js';
-import type { Transaction } from '../domain/transaction.js';
-import type { TransactionRepository } from '../domain/transaction.repository.js';
-import type { PaymentSettlement } from './payment-settlement.js';
+} from '../domain/payment-gateway';
+import type { Transaction } from '../domain/transaction';
+import type { TransactionRepository } from '../domain/transaction.repository';
+import type { PaymentSettlement } from './payment-settlement';
 
 export type ApplyPaymentUpdateError =
   | PaymentAmountMismatchError

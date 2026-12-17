@@ -4,8 +4,8 @@ import {
   coffeeProduct,
   failingProductRepository,
   productRepositoryWith,
-} from '../../../../test/doubles/products.js';
-import { ListProductsUseCase } from '../list-products.use-case.js';
+} from '../../../../test/doubles/products';
+import { ListProductsUseCase } from '../list-products.use-case';
 
 describe('ListProductsUseCase', () => {
   it('returns every product', async () => {

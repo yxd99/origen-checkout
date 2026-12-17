@@ -1,4 +1,4 @@
-import type { DomainError } from '../../shared/domain/domain-error.js';
+import type { DomainError } from '../../shared/domain/domain-error';
 
 export type InsufficientStockError = DomainError<'INSUFFICIENT_STOCK'>;
 export type TransactionNotFoundError = DomainError<'TRANSACTION_NOT_FOUND'>;

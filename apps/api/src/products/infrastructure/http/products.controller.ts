@@ -6,10 +6,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { toHttpException } from '../../../shared/infrastructure/http/domain-error.mapper.js';
-import { GetProductUseCase } from '../../application/get-product.use-case.js';
-import { ListProductsUseCase } from '../../application/list-products.use-case.js';
-import { ProductResponse } from './product.response.js';
+import { toHttpException } from '../../../shared/infrastructure/http/domain-error.mapper';
+import { GetProductUseCase } from '../../application/get-product.use-case';
+import { ListProductsUseCase } from '../../application/list-products.use-case';
+import { ProductResponse } from './product.response';
 
 @ApiTags('products')
 @ApiServiceUnavailableResponse({ description: 'The data store is not available' })

@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 
-import type { DomainError } from '../../domain/domain-error.js';
+import type { DomainError } from '../../domain/domain-error';
 
 const STATUS_BY_CODE: Record<string, HttpStatus> = {
   PRODUCT_NOT_FOUND: HttpStatus.NOT_FOUND,

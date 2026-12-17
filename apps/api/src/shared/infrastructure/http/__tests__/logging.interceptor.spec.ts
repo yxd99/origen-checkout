@@ -5,7 +5,7 @@ import { Logger } from '@nestjs/common';
 import { describe, expect, it, jest } from '@jest/globals';
 import { of } from 'rxjs';
 
-import { LoggingInterceptor } from '../logging.interceptor.js';
+import { LoggingInterceptor } from '../logging.interceptor';
 
 describe('LoggingInterceptor', () => {
   it('logs method, url, status, duration and request id once the response is sent', () => {

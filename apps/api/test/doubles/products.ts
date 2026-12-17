@@ -1,6 +1,6 @@
-import type { Product } from '../../src/products/domain/product.js';
-import type { ProductRepository } from '../../src/products/domain/product.repository.js';
-import { AsyncResult, err, ok } from '../../src/shared/domain/result.js';
+import type { Product } from '../../src/products/domain/product';
+import type { ProductRepository } from '../../src/products/domain/product.repository';
+import { AsyncResult, err, ok } from '../../src/shared/domain/result';
 
 export const coffeeProduct: Product = {
   id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',

@@ -3,20 +3,17 @@ import { randomBytes } from 'node:crypto';
 import type { CreateTransactionRequest } from '@repo/shared';
 import { calculateCheckoutTotal, TransactionStatus } from '@repo/shared';
 
-import type { Product } from '../../products/domain/product.js';
-import type { ProductNotFoundError } from '../../products/domain/product.errors.js';
-import { productNotFound } from '../../products/domain/product.errors.js';
-import type { ProductRepository } from '../../products/domain/product.repository.js';
-import type { PersistenceError } from '../../shared/domain/domain-error.js';
-import type { AsyncResult } from '../../shared/domain/result.js';
-import { err, ok } from '../../shared/domain/result.js';
-import type {
-  IdempotencyConflictError,
-  InsufficientStockError,
-} from '../domain/checkout.errors.js';
-import type { GatewayPayment, PaymentGateway } from '../domain/payment-gateway.js';
-import type { Transaction } from '../domain/transaction.js';
-import type { TransactionRepository } from '../domain/transaction.repository.js';
+import type { Product } from '../../products/domain/product';
+import type { ProductNotFoundError } from '../../products/domain/product.errors';
+import { productNotFound } from '../../products/domain/product.errors';
+import type { ProductRepository } from '../../products/domain/product.repository';
+import type { PersistenceError } from '../../shared/domain/domain-error';
+import type { AsyncResult } from '../../shared/domain/result';
+import { err, ok } from '../../shared/domain/result';
+import type { IdempotencyConflictError, InsufficientStockError } from '../domain/checkout.errors';
+import type { GatewayPayment, PaymentGateway } from '../domain/payment-gateway';
+import type { Transaction } from '../domain/transaction';
+import type { TransactionRepository } from '../domain/transaction.repository';
 
 export interface CheckoutFees {
   baseFeeInCents: number;

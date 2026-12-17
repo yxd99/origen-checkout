@@ -1,8 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import type { PrismaService } from '../../../../shared/infrastructure/database/prisma.service.js';
-import type { PendingTransactionDraft } from '../../../domain/transaction.repository.js';
-import { PrismaTransactionRepository } from '../prisma-transaction.repository.js';
+import type { PrismaService } from '../../../../shared/infrastructure/database/prisma.service';
+import type { PendingTransactionDraft } from '../../../domain/transaction.repository';
+import { PrismaTransactionRepository } from '../prisma-transaction.repository';
 
 const transactionId = '0193f1a2-0000-7000-8000-000000000001';
 const productId = '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10';

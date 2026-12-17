@@ -4,8 +4,8 @@ import {
   coffeeProduct,
   failingProductRepository,
   productRepositoryWith,
-} from '../../../../test/doubles/products.js';
-import { GetProductUseCase } from '../get-product.use-case.js';
+} from '../../../../test/doubles/products';
+import { GetProductUseCase } from '../get-product.use-case';
 
 describe('GetProductUseCase', () => {
   it('returns the product when it exists', async () => {

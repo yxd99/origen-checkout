@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { Observable } from 'rxjs';
 
-import { REQUEST_ID_HEADER } from './request-id.middleware.js';
+import { REQUEST_ID_HEADER } from './request-id.middleware';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {

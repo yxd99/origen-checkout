@@ -2,8 +2,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import { TRANSACTION_STATUSES } from '@repo/shared';
 import type { TransactionStatus } from '@repo/shared';
 
-import type { DeliveryStatus, Transaction } from '../../domain/transaction.js';
-import { DELIVERY_STATUSES } from '../../domain/transaction.js';
+import type { DeliveryStatus, Transaction } from '../../domain/transaction';
+import { DELIVERY_STATUSES } from '../../domain/transaction';
 
 export class TransactionResponse {
   @ApiProperty({ format: 'uuid' })

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-import { checkoutRequest, checkoutWorld, FakeGateway } from '../../../../test/doubles/checkout.js';
-import { ApplyPaymentUpdateUseCase } from '../apply-payment-update.use-case.js';
-import { PaymentSettlement } from '../payment-settlement.js';
+import { checkoutRequest, checkoutWorld, FakeGateway } from '../../../../test/doubles/checkout';
+import { ApplyPaymentUpdateUseCase } from '../apply-payment-update.use-case';
+import { PaymentSettlement } from '../payment-settlement';
 
 describe('ApplyPaymentUpdateUseCase', () => {
   let world: ReturnType<typeof checkoutWorld>;

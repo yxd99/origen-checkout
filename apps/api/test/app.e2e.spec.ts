@@ -3,10 +3,10 @@ import { Test } from '@nestjs/testing';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from '@jest/globals';
 import request from 'supertest';
 
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
-import type { Env } from '../src/config/env.js';
-import { env, loadEnv } from '../src/config/env.js';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
+import type { Env } from '../src/config/env';
+import { env, loadEnv } from '../src/config/env';
 
 const baseConfig = {
   CORS_ORIGINS: 'http://localhost:5173',
