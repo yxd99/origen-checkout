@@ -11,6 +11,11 @@ import { env, loadEnv } from '../src/config/env.js';
 const baseConfig = {
   CORS_ORIGINS: 'http://localhost:5173',
   DATABASE_URL: 'postgresql://payments:payments@localhost:5432/payments',
+  GATEWAY_BASE_URL: 'https://sandbox.gateway.test/v1',
+  GATEWAY_PUBLIC_KEY: 'pub_test_key',
+  GATEWAY_PRIVATE_KEY: 'prv_test_key',
+  GATEWAY_INTEGRITY_SECRET: 'test_integrity_secret',
+  GATEWAY_EVENTS_SECRET: 'test_events_secret',
 };
 
 async function createApp(config: Env = env): Promise<INestApplication> {
@@ -66,6 +71,22 @@ describe('API bootstrap (e2e)', () => {
       error: 'Not Found',
       path: '/api/unknown',
     });
+  });
+
+  it('tags every response with a request id, keeping valid ids sent by the client', async () => {
+    const generated = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const forwarded = await request(app.getHttpServer())
+      .get('/api/health')
+      .set('X-Request-Id', 'client-req-123')
+      .expect(200);
+    const replaced = await request(app.getHttpServer())
+      .get('/api/health')
+      .set('X-Request-Id', 'bad id')
+      .expect(200);
+
+    expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+    expect(forwarded.headers['x-request-id']).toBe('client-req-123');
+    expect(replaced.headers['x-request-id']).not.toBe('bad id');
   });
 
   it('serves the OpenAPI document', async () => {

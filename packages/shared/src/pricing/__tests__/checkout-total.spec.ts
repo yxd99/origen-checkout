@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { calculateCheckoutTotal } from './checkout-total';
+import { calculateCheckoutTotal } from '../checkout-total';
 
 describe('calculateCheckoutTotal', () => {
   it('adds product amount, base fee and delivery fee', () => {

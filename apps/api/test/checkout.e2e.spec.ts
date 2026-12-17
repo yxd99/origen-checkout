@@ -1,0 +1,152 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import request from 'supertest';
+
+import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/app.setup.js';
+import { PAYMENT_GATEWAY } from '../src/checkout/domain/payment-gateway.js';
+import { TRANSACTION_REPOSITORY } from '../src/checkout/domain/transaction.repository.js';
+import { PRODUCT_REPOSITORY } from '../src/products/domain/product.repository.js';
+import { coffee, FakeGateway, InMemoryProducts, InMemoryTransactions } from './doubles/checkout.js';
+
+const products = new InMemoryProducts();
+const transactions = new InMemoryTransactions(products);
+const gateway = new FakeGateway();
+
+const body = {
+  productId: coffee.id,
+  quantity: 1,
+  customer: { fullName: 'Yesid Hernandez', email: 'yesid@example.com', phoneNumber: '3001234567' },
+  delivery: {
+    addressLine1: 'Calle 10 # 20-30',
+    city: 'Armenia',
+    region: 'Quindío',
+    phoneNumber: '3001234567',
+  },
+  payment: {
+    cardToken: 'tok_test_123',
+    installments: 1,
+    acceptanceToken: 'acc',
+    personalDataAuthToken: 'pda',
+  },
+};
+
+describe('Checkout (e2e)', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PRODUCT_REPOSITORY)
+      .useValue(products)
+      .overrideProvider(TRANSACTION_REPOSITORY)
+      .useValue(transactions)
+      .overrideProvider(PAYMENT_GATEWAY)
+      .useValue(gateway)
+      .compile();
+    app = moduleRef.createNestApplication({ logger: false });
+    configureApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /api/checkout/config returns fees, public key and acceptance documents', async () => {
+    const response = await request(app.getHttpServer()).get('/api/checkout/config').expect(200);
+
+    expect(response.body).toEqual({
+      publicKey: 'pub_test_key',
+      baseFeeInCents: 200_000,
+      deliveryFeeInCents: 1_000_000,
+      acceptanceToken: 'acc',
+      acceptancePermalink: 'https://terms.test',
+      personalDataAuthToken: 'pda',
+      personalDataAuthPermalink: 'https://data.test',
+    });
+  });
+
+  it('POST /api/transactions creates a PENDING transaction without exposing gateway ids', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .set('Idempotency-Key', 'checkout-key-1')
+      .send(body)
+      .expect(201);
+
+    expect(response.body).toMatchObject({
+      status: 'PENDING',
+      quantity: 1,
+      totalInCents: 6_000_000,
+      cardLastFour: '4242',
+      deliveryStatus: 'PENDING',
+      createdAt: '2026-12-16T12:00:00.000Z',
+      finalizedAt: null,
+    });
+    expect(response.body).not.toHaveProperty('gatewayTransactionId');
+  });
+
+  it('GET /api/transactions/:id syncs the status with the gateway', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .set('Idempotency-Key', 'checkout-key-1')
+      .send(body)
+      .expect(201);
+
+    const response = await request(app.getHttpServer())
+      .get(`/api/transactions/${created.body.id}`)
+      .expect(200);
+
+    expect(response.body).toMatchObject({
+      id: created.body.id,
+      status: 'APPROVED',
+      deliveryStatus: 'ASSIGNED',
+    });
+  });
+
+  it('POST /api/transactions validates the body and the idempotency key', async () => {
+    const invalidBody = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .send({ ...body, quantity: 0, payment: { ...body.payment, cardToken: '4242424242424242' } })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post('/api/transactions')
+      .set('Idempotency-Key', 'bad key!')
+      .send(body)
+      .expect(400);
+
+    expect(invalidBody.body.details).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'quantity' }),
+        expect.objectContaining({ field: 'payment.cardToken' }),
+      ]),
+    );
+  });
+
+  it('POST /api/transactions answers 409 when there is not enough stock', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .send({ ...body, quantity: 10 })
+      .expect(409);
+
+    expect(response.body).toMatchObject({ code: 'INSUFFICIENT_STOCK' });
+  });
+
+  it('GET /api/transactions/:id answers 404 for unknown transactions', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/transactions/0193f1a2-0000-7000-8000-999999999999')
+      .expect(404);
+
+    expect(response.body).toMatchObject({ code: 'TRANSACTION_NOT_FOUND' });
+  });
+
+  it('GET /api/checkout/config answers 503 when the gateway is down', async () => {
+    const working = gateway.acceptanceReply;
+    gateway.acceptanceReply = () => FakeGateway.failure('PAYMENT_GATEWAY_UNAVAILABLE') as never;
+
+    const response = await request(app.getHttpServer()).get('/api/checkout/config').expect(503);
+
+    expect(response.body).toMatchObject({ code: 'PAYMENT_GATEWAY_UNAVAILABLE' });
+    gateway.acceptanceReply = working;
+  });
+});

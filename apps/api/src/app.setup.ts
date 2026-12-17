@@ -8,16 +8,23 @@ import type { Env } from './config/env.js';
 import { env } from './config/env.js';
 import type { ErrorBody } from './shared/infrastructure/http/error-body.js';
 import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter.js';
+import { LoggingInterceptor } from './shared/infrastructure/http/logging.interceptor.js';
+import {
+  REQUEST_ID_HEADER,
+  requestId,
+} from './shared/infrastructure/http/request-id.middleware.js';
 
 export const API_PREFIX = 'api';
 const HEALTH_PATH = `/${API_PREFIX}/health`;
 
 export function configureApp(app: INestApplication, config: Env = env): void {
+  app.use(requestId);
   app.use(helmet());
   app.enableCors({
     origin: [...config.CORS_ORIGINS],
     methods: ['GET', 'POST', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'Idempotency-Key', REQUEST_ID_HEADER],
+    exposedHeaders: [REQUEST_ID_HEADER],
     maxAge: 600,
   });
   app.use(
@@ -41,6 +48,7 @@ export function configureApp(app: INestApplication, config: Env = env): void {
   );
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   if (config.SWAGGER_ENABLED) {
     const document = new DocumentBuilder()

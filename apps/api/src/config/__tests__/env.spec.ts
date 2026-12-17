@@ -1,10 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { EnvValidationError, loadEnv } from './env.js';
+import { EnvValidationError, loadEnv } from '../env.js';
 
 const required = {
   CORS_ORIGINS: 'http://localhost:5173',
   DATABASE_URL: 'postgresql://payments:payments@localhost:5432/payments',
+  GATEWAY_BASE_URL: 'https://sandbox.gateway.test/v1',
+  GATEWAY_PUBLIC_KEY: 'pub_test_key',
+  GATEWAY_PRIVATE_KEY: 'prv_test_key',
+  GATEWAY_INTEGRITY_SECRET: 'test_integrity_secret',
+  GATEWAY_EVENTS_SECRET: 'test_events_secret',
 };
 
 describe('loadEnv', () => {
@@ -70,5 +75,24 @@ describe('DATABASE_URL', () => {
     expect(() => loadEnv({ ...required, DATABASE_URL: 'mysql://localhost/db' })).toThrow(
       /DATABASE_URL/,
     );
+  });
+});
+
+describe('payment gateway settings', () => {
+  it('requires the keys with their expected prefixes', () => {
+    expect(() => loadEnv({ ...required, GATEWAY_PUBLIC_KEY: 'prv_wrong' })).toThrow(
+      /GATEWAY_PUBLIC_KEY/,
+    );
+    expect(() => loadEnv({ ...required, GATEWAY_PRIVATE_KEY: undefined })).toThrow(
+      /GATEWAY_PRIVATE_KEY/,
+    );
+  });
+
+  it('defaults the checkout fees', () => {
+    expect(loadEnv(required)).toMatchObject({
+      BASE_FEE_IN_CENTS: 200_000,
+      DELIVERY_FEE_IN_CENTS: 1_000_000,
+      GATEWAY_TIMEOUT_MS: 10_000,
+    });
   });
 });

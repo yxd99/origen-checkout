@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it } from '@jest/globals';
 import { z } from 'zod';
 
-import { ZodValidationPipe } from './zod-validation.pipe.js';
+import { ZodValidationPipe } from '../zod-validation.pipe.js';
 
 const schema = z.object({ email: z.email(), quantity: z.number().int().min(1) });
 const pipe = new ZodValidationPipe(schema);

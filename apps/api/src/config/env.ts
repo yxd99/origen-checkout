@@ -23,6 +23,14 @@ const envSchema = z.object({
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(60),
   SWAGGER_ENABLED: booleanString.default(true),
+  GATEWAY_BASE_URL: z.url(),
+  GATEWAY_PUBLIC_KEY: z.string().startsWith('pub_'),
+  GATEWAY_PRIVATE_KEY: z.string().startsWith('prv_'),
+  GATEWAY_INTEGRITY_SECRET: z.string().min(1),
+  GATEWAY_EVENTS_SECRET: z.string().min(1),
+  GATEWAY_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+  BASE_FEE_IN_CENTS: z.coerce.number().int().nonnegative().default(200_000),
+  DELIVERY_FEE_IN_CENTS: z.coerce.number().int().nonnegative().default(1_000_000),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

@@ -5,6 +5,11 @@ import type { DomainError } from '../../domain/domain-error.js';
 const STATUS_BY_CODE: Record<string, HttpStatus> = {
   PRODUCT_NOT_FOUND: HttpStatus.NOT_FOUND,
   PERSISTENCE_ERROR: HttpStatus.SERVICE_UNAVAILABLE,
+  TRANSACTION_NOT_FOUND: HttpStatus.NOT_FOUND,
+  INSUFFICIENT_STOCK: HttpStatus.CONFLICT,
+  IDEMPOTENCY_CONFLICT: HttpStatus.CONFLICT,
+  PAYMENT_REJECTED: HttpStatus.UNPROCESSABLE_ENTITY,
+  PAYMENT_GATEWAY_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
 };
 
 export function toHttpException(error: DomainError): HttpException {
