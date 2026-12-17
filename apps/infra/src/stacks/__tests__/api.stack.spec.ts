@@ -11,7 +11,10 @@ describe('ApiStack', () => {
 
   beforeAll(() => {
     const config = loadConfig(rawConfig);
-    const stack = new ApiStack(new App(), 'Api', { config, env: { region: 'us-east-1' } });
+    const stack = new ApiStack(new App({ outdir: 'cdk.out/test' }), 'Api', {
+      config,
+      env: { region: 'us-east-1' },
+    });
     template = Template.fromStack(stack);
   });
 
