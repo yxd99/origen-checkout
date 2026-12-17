@@ -1,0 +1,51 @@
+import type { INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
+
+import type { Env } from './config/env.js';
+import { env } from './config/env.js';
+import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter.js';
+
+export const API_PREFIX = 'api';
+const HEALTH_PATH = `/${API_PREFIX}/health`;
+
+export function configureApp(app: INestApplication, config: Env = env): void {
+  app.use(helmet());
+  app.enableCors({
+    origin: [...config.CORS_ORIGINS],
+    methods: ['GET', 'POST', 'PATCH'],
+    allowedHeaders: ['Content-Type', 'Idempotency-Key'],
+    maxAge: 600,
+  });
+  app.use(
+    rateLimit({
+      windowMs: config.THROTTLE_TTL_MS,
+      limit: config.THROTTLE_LIMIT,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      skip: (request) => request.path === HEALTH_PATH,
+      handler: (request, response) => {
+        response.status(HttpStatus.TOO_MANY_REQUESTS).json({
+          statusCode: HttpStatus.TOO_MANY_REQUESTS,
+          error: 'Too Many Requests',
+          message: 'Too many requests, please try again later',
+          path: request.originalUrl,
+          timestamp: new Date().toISOString(),
+        });
+      },
+    }),
+  );
+  app.setGlobalPrefix(API_PREFIX);
+  app.useGlobalFilters(new HttpExceptionFilter());
+
+  if (config.SWAGGER_ENABLED) {
+    const document = new DocumentBuilder()
+      .setTitle('Payment Gateway API')
+      .setDescription('Products, customers, transactions and deliveries for the card checkout')
+      .setVersion('1.0')
+      .build();
+    SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, document));
+  }
+}
