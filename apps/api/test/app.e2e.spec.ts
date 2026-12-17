@@ -73,6 +73,22 @@ describe('API bootstrap (e2e)', () => {
     });
   });
 
+  it('tags every response with a request id, keeping valid ids sent by the client', async () => {
+    const generated = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const forwarded = await request(app.getHttpServer())
+      .get('/api/health')
+      .set('X-Request-Id', 'client-req-123')
+      .expect(200);
+    const replaced = await request(app.getHttpServer())
+      .get('/api/health')
+      .set('X-Request-Id', 'bad id')
+      .expect(200);
+
+    expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+    expect(forwarded.headers['x-request-id']).toBe('client-req-123');
+    expect(replaced.headers['x-request-id']).not.toBe('bad id');
+  });
+
   it('serves the OpenAPI document', async () => {
     const response = await request(app.getHttpServer()).get('/docs-json').expect(200);
 
