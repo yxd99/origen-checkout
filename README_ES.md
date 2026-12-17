@@ -2,6 +2,17 @@
 
 [English](README.md) | Español
 
+[![CI](https://github.com/yxd99/payment-gateway-integration/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yxd99/payment-gateway-integration/actions/workflows/ci.yml)
+[![cobertura de la API: 99%](https://img.shields.io/badge/cobertura%20API-99%25-brightgreen)](#pruebas)
+[![cobertura de la web: 99%](https://img.shields.io/badge/cobertura%20web-99%25-brightgreen)](#pruebas)
+
+![Node.js 26](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-20232A?logo=react)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![AWS CDK](https://img.shields.io/badge/AWS-CDK-232F3E)
+
 Tienda en línea de café de especialidad y equipos de preparación, con pago con tarjeta. El cliente elige un producto, paga con una tarjeta de prueba y ve el resultado junto con las existencias actualizadas.
 
 |                                   |                                            |

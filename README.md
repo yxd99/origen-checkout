@@ -2,6 +2,17 @@
 
 English | [Español](README_ES.md)
 
+[![CI](https://github.com/yxd99/payment-gateway-integration/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yxd99/payment-gateway-integration/actions/workflows/ci.yml)
+[![API coverage: 99%](https://img.shields.io/badge/API%20coverage-99%25-brightgreen)](#tests)
+[![web coverage: 99%](https://img.shields.io/badge/web%20coverage-99%25-brightgreen)](#tests)
+
+![Node.js 26](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-20232A?logo=react)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![AWS CDK](https://img.shields.io/badge/AWS-CDK-232F3E)
+
 An online store for specialty coffee and brewing gear, with a card checkout. Customers pick a product, pay with a test card, and see the result along with the updated stock.
 
 |                    |                                            |
