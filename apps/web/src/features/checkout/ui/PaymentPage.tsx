@@ -15,6 +15,7 @@ import { Alert } from '../../../shared/ui/Alert';
 import { Button } from '../../../shared/ui/Button';
 import { CardBrandMark } from '../../../shared/ui/CardBrandMark';
 import { SelectField, TextField } from '../../../shared/ui/Field';
+import { ChevronLeft } from '../../../shared/ui/ChevronLeft';
 import { LockIcon } from '../../../shared/ui/LockIcon';
 import { ProductImage } from '../../../shared/ui/ProductImage';
 import { Skeleton } from '../../../shared/ui/Skeleton';
@@ -62,7 +63,7 @@ const INSTALLMENT_OPTIONS = Array.from({ length: MAX_INSTALLMENTS }, (_, index) 
 }));
 
 const SECTION =
-  'flex min-w-0 flex-col gap-3.5 lg:gap-4 lg:rounded-l lg:border lg:border-line lg:bg-surface lg:p-6';
+  'flex min-w-0 flex-col gap-3.5 lg:gap-4 lg:rounded-lg lg:border lg:border-line lg:bg-surface lg:p-6';
 const LEGEND = 'float-left mb-1 w-full font-display text-xl font-semibold lg:text-[1.375rem]';
 const PAIR = 'grid gap-3.5 sm:grid-cols-2 lg:gap-4';
 
@@ -175,7 +176,7 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
     : '';
 
   return (
-    <div className="flex flex-col gap-6 pb-28 lg:pb-0">
+    <div className="flex flex-col gap-6 pb-36 lg:pb-0">
       <CheckoutSteps backTo={`/productos/${item.productId}`} />
 
       {payError && !reviewing && <Alert title={payError} />}
@@ -249,10 +250,7 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
                 fieldClassName="sm:col-span-2 lg:col-span-1"
               />
             </div>
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <LockIcon />
-              Aceptamos VISA y Mastercard. Los datos de la tarjeta no se guardan.
-            </p>
+            <p className="text-sm text-muted">Aceptamos VISA y Mastercard.</p>
           </fieldset>
 
           <fieldset className={SECTION}>
@@ -326,10 +324,11 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
       </div>
 
       {summary && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface px-4 pt-3 pb-5 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface px-4 pt-3 pb-5 lg:hidden">
           <Button type="submit" form="payment-form" disabled={paying} className="w-full">
             {paying ? 'Procesando pago…' : `Revisar pedido · ${formatCop(summary.totalInCents)}`}
           </Button>
+          <SecurePaymentNote />
         </div>
       )}
 
@@ -344,6 +343,15 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
         />
       )}
     </div>
+  );
+}
+
+function SecurePaymentNote() {
+  return (
+    <p className="text-center text-xs leading-normal text-balance text-muted lg:text-[0.8125rem]">
+      <LockIcon className="mr-1.5 inline size-3.5 align-[-0.125rem]" />
+      Pago seguro con tarjeta. No guardamos los datos de su tarjeta.
+    </p>
   );
 }
 
@@ -369,23 +377,6 @@ function CheckoutSteps({ backTo }: { backTo: string }) {
         <li className="text-muted">2. Resumen</li>
       </ol>
     </nav>
-  );
-}
-
-function ChevronLeft() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="size-5.5"
-    >
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
   );
 }
 
@@ -424,11 +415,11 @@ function OrderBrief({ summary, imageUrl, failed, onRetry }: OrderViewProps) {
   return (
     <div className="lg:hidden">
       {summary ? (
-        <div className="flex items-center gap-3 rounded-l border border-line bg-surface p-3">
+        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
           <ProductImage
             src={imageUrl ?? ''}
             name={summary.productName}
-            className="size-14 shrink-0 rounded-s object-cover text-lg"
+            className="size-14 shrink-0 rounded-sm object-cover text-lg"
           />
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-sm font-semibold">
@@ -450,7 +441,7 @@ function OrderPanel({ summary, paying = false, imageUrl, failed, onRetry }: Orde
   return (
     <section
       aria-labelledby="order-heading"
-      className="hidden flex-col gap-4 rounded-l border border-line bg-surface p-6 lg:sticky lg:top-6 lg:flex"
+      className="hidden flex-col gap-4 rounded-lg border border-line bg-surface p-6 lg:sticky lg:top-6 lg:flex"
     >
       <h2 id="order-heading" className="text-xl">
         Su pedido
@@ -461,7 +452,7 @@ function OrderPanel({ summary, paying = false, imageUrl, failed, onRetry }: Orde
             <ProductImage
               src={imageUrl ?? ''}
               name={summary.productName}
-              className="size-14 shrink-0 rounded-s object-cover text-lg"
+              className="size-14 shrink-0 rounded-sm object-cover text-lg"
             />
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="text-[0.9375rem] font-semibold">{summary.productName}</p>
@@ -479,6 +470,7 @@ function OrderPanel({ summary, paying = false, imageUrl, failed, onRetry }: Orde
           <Button type="submit" form="payment-form" disabled={paying} className="w-full">
             {paying ? 'Procesando pago…' : 'Revisar pedido'}
           </Button>
+          <SecurePaymentNote />
         </>
       ) : (
         <LoadState failed={failed} onRetry={onRetry} className="h-40" />

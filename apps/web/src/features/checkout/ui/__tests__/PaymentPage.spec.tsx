@@ -92,6 +92,16 @@ describe('PaymentPage', () => {
     expect(await within(order).findByText(/^\$\s64\.000$/)).toBeInTheDocument();
   });
 
+  it('reassures about the card data next to the pay button', async () => {
+    serve();
+    renderApp('/pago', { checkout });
+
+    const button = await submitButton();
+    expect(button.nextElementSibling).toHaveTextContent(
+      'Pago seguro con tarjeta. No guardamos los datos de su tarjeta.',
+    );
+  });
+
   it('explains in Spanish what is missing and focuses the first field to fix', async () => {
     serve();
     renderApp('/pago', { checkout });
