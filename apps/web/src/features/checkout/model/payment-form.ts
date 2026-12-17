@@ -149,9 +149,19 @@ export const formatCardNumber = (value: string): string =>
     .slice(0, 19)
     .replace(/(\d{4})(?=\d)/g, '$1 ');
 
+const isMonthDigit = (month: string, digit: string): boolean =>
+  month === '0' ? digit !== '0' : digit <= '2';
+
 export const formatExpiry = (value: string): string => {
-  const digits = value.replace(/\D/g, '').slice(0, 4);
-  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+  let month = '';
+  let year = '';
+  for (const digit of value.replace(/\D/g, '')) {
+    if (month.length === 0) month = digit > '1' ? `0${digit}` : digit;
+    else if (month.length === 1) {
+      if (isMonthDigit(month, digit)) month += digit;
+    } else if (year.length < 2) year += digit;
+  }
+  return year ? `${month}/${year}` : month;
 };
 
 export function toCardDetails(values: PaymentFormValues): CardDetails {

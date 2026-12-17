@@ -40,6 +40,7 @@ export interface Transaction {
   cardBrand: string | null;
   cardLastFour: string | null;
   deliveryStatus: DeliveryStatus;
+  fortune: string | null;
   createdAt: Date;
   finalizedAt: Date | null;
 }

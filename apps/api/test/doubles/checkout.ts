@@ -63,6 +63,8 @@ export class InMemoryProducts implements ProductRepository {
   }
 }
 
+export const TEST_FORTUNE = 'Las mejores ideas aparecen entre el primer y el segundo sorbo.';
+
 export class InMemoryTransactions implements TransactionRepository {
   readonly items = new Map<string, Transaction>();
   readonly failing = new Set<'attachGatewayPayment' | 'finalize' | 'findStalePending'>();
@@ -98,6 +100,7 @@ export class InMemoryTransactions implements TransactionRepository {
       cardBrand: null,
       cardLastFour: null,
       deliveryStatus: 'PENDING',
+      fortune: TEST_FORTUNE,
       createdAt: new Date('2026-12-16T12:00:00Z'),
       finalizedAt: null,
     };

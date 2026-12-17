@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { TRANSACTION_STATUSES } from '@repo/shared';
-import type { TransactionStatus } from '@repo/shared';
+import { TRANSACTION_STATUSES, TransactionStatus } from '@repo/shared';
 
 import type { DeliveryStatus, Transaction } from '../../domain/transaction';
 import { DELIVERY_STATUSES } from '../../domain/transaction';
@@ -68,6 +67,15 @@ export class TransactionResponse {
   @ApiProperty({ enum: DELIVERY_STATUSES })
   deliveryStatus!: DeliveryStatus;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Las mejores ideas aparecen entre el primer y el segundo sorbo.',
+    description:
+      'Fortune cookie phrase assigned to the purchase; only returned once the payment is APPROVED',
+  })
+  fortune!: string | null;
+
   @ApiProperty({ format: 'date-time' })
   createdAt!: string;
 
@@ -79,10 +87,12 @@ export class TransactionResponse {
       gatewayTransactionId: _gatewayTransactionId,
       createdAt,
       finalizedAt,
+      fortune,
       ...rest
     } = transaction;
     return Object.assign(new TransactionResponse(), {
       ...rest,
+      fortune: rest.status === TransactionStatus.Approved ? fortune : null,
       createdAt: createdAt.toISOString(),
       finalizedAt: finalizedAt?.toISOString() ?? null,
     });

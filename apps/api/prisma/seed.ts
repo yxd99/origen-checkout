@@ -169,6 +169,21 @@ async function rename(
   await delegate.updateMany({ where: { [field]: from }, data: { [field]: to } });
 }
 
+const fortunes = [
+  'Un buen día empieza con una buena taza. El suyo ya va en camino.',
+  'La paciencia es como el café filtrado: lo mejor llega gota a gota.',
+  'Hoy alguien le va a contar algo importante. Escuche con un café en la mano.',
+  'Las mejores ideas aparecen entre el primer y el segundo sorbo.',
+  'Muela el café justo antes de prepararlo: el aroma se lo agradecerá.',
+  'Una pausa a tiempo rinde más que una hora de afán.',
+  'Lo que hoy siembra con calma, mañana lo cosecha con gusto.',
+  'Comparta la próxima taza: las buenas noticias saben mejor acompañadas.',
+  'El agua a 93 °C y usted en su mejor momento: nada puede salir mal.',
+  'Esta semana una conversación de sobremesa le abrirá una puerta.',
+  'Como el grano en el tueste, sus planes están tomando su mejor punto.',
+  'La montaña se sube paso a paso; el café, sorbo a sorbo.',
+];
+
 async function seed(): Promise<void> {
   for (const { variants, previousSlug, ...product } of products) {
     await rename('product', 'slug', previousSlug, product.slug);
@@ -187,7 +202,10 @@ async function seed(): Promise<void> {
       });
     }
   }
-  console.log(`Seeded ${products.length} products`);
+  for (const message of fortunes) {
+    await prisma.fortune.upsert({ where: { message }, create: { message }, update: {} });
+  }
+  console.log(`Seeded ${products.length} products and ${fortunes.length} fortunes`);
 }
 
 seed()

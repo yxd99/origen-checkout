@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { PrismaService } from '../../../../shared/infrastructure/database/prisma.service';
 import type { PendingTransactionDraft } from '../../../domain/transaction.repository';
@@ -57,13 +57,26 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   updatedAt: new Date('2026-12-16T12:00:00Z'),
   finalizedAt: null,
   delivery: { status: 'PENDING' },
+  fortune: null,
   ...overrides,
 });
 
 type AsyncFn = jest.Mock<(args?: unknown) => Promise<unknown>>;
 
-function fakeClient(options: { reserved?: number; settled?: number; stored?: object } = {}) {
+function fakeClient(
+  options: {
+    reserved?: number;
+    settled?: number;
+    stored?: object;
+    fortunes?: { id: string }[];
+  } = {},
+) {
   const tx = {
+    fortune: {
+      findMany: jest.fn(
+        async () => options.fortunes ?? [{ id: 'fortune-1' }, { id: 'fortune-2' }],
+      ) as AsyncFn,
+    },
     productVariant: {
       updateMany: jest.fn(async () => ({ count: options.reserved ?? 1 })) as AsyncFn,
       update: jest.fn(async () => ({})) as AsyncFn,
@@ -87,6 +100,10 @@ function fakeClient(options: { reserved?: number; settled?: number; stored?: obj
 }
 
 describe('PrismaTransactionRepository', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('reserves stock only when enough units are left, then stores customer, transaction and delivery', async () => {
     const { tx, repository } = fakeClient();
 
@@ -117,13 +134,47 @@ describe('PrismaTransactionRepository', () => {
           }),
         },
       }),
-      include: { delivery: true },
+      include: { delivery: true, fortune: true },
     });
     expect(result.isOk() && result.value).toMatchObject({
       id: transactionId,
       status: 'PENDING',
       deliveryStatus: 'PENDING',
     });
+  });
+
+  it('gives the purchase one active fortune picked at random', async () => {
+    const { tx, repository } = fakeClient();
+    tx.transaction.create.mockResolvedValueOnce(
+      row({
+        fortuneId: 'fortune-2',
+        fortune: { message: 'Las mejores ideas aparecen entre sorbos.' },
+      }),
+    );
+    jest.spyOn(Math, 'random').mockReturnValueOnce(0.6);
+
+    const result = await repository.createPending(draft);
+
+    expect(tx.fortune.findMany).toHaveBeenCalledWith({
+      where: { active: true },
+      select: { id: true },
+      orderBy: { id: 'asc' },
+    });
+    expect(tx.transaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ fortuneId: 'fortune-2' }) }),
+    );
+    expect(result.isOk() && result.value.fortune).toBe('Las mejores ideas aparecen entre sorbos.');
+  });
+
+  it('stores the purchase without a fortune when none is active', async () => {
+    const { tx, repository } = fakeClient({ fortunes: [] });
+
+    const result = await repository.createPending(draft);
+
+    expect(tx.transaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ fortuneId: null }) }),
+    );
+    expect(result.isOk() && result.value.fortune).toBeNull();
   });
 
   it('answers IDEMPOTENCY_CONFLICT when a concurrent request already used the key', async () => {
@@ -220,7 +271,7 @@ describe('PrismaTransactionRepository', () => {
     });
     expect(tx.transaction.findUnique).toHaveBeenLastCalledWith({
       where: { idempotencyKey: 'key-1' },
-      include: { delivery: true },
+      include: { delivery: true, fortune: true },
     });
     expect(byKey.isOk() && byKey.value?.reference).toBe('ORD-TEST');
     expect(attached.isOk() && attached.value.gatewayTransactionId).toBe('gw-1');
@@ -264,13 +315,13 @@ describe('PrismaTransactionRepository', () => {
 
     expect(tx.transaction.findUnique).toHaveBeenLastCalledWith({
       where: { reference: 'ORD-TEST' },
-      include: { delivery: true },
+      include: { delivery: true, fortune: true },
     });
     expect(tx.transaction.findMany).toHaveBeenCalledWith({
       where: { status: 'PENDING', createdAt: { lt: createdBefore } },
       orderBy: { createdAt: 'asc' },
       take: 50,
-      include: { delivery: true },
+      include: { delivery: true, fortune: true },
     });
     expect(byReference.isOk() && byReference.value?.id).toBe(transactionId);
     expect(stale.isOk() && stale.value.map((item) => item.id)).toEqual([transactionId]);

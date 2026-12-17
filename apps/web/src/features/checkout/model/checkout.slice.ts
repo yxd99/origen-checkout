@@ -56,6 +56,10 @@ const checkoutSlice = createSlice({
     paymentAttemptStarted(state, action: PayloadAction<string>) {
       state.paymentAttemptKey = action.payload;
     },
+    paymentFailed(state) {
+      state.transactionId = null;
+      state.paymentAttemptKey = null;
+    },
     paymentAttemptCleared(state) {
       state.paymentAttemptKey = null;
     },
@@ -72,6 +76,7 @@ export const {
   transactionCreated,
   paymentAttemptStarted,
   paymentAttemptCleared,
+  paymentFailed,
   checkoutReset,
 } = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;

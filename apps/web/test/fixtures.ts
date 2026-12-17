@@ -94,3 +94,27 @@ export const contact = {
   addressLine2: 'Apto 402',
   postalCode: '630004',
 };
+
+export const approvedTransaction = {
+  id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9e01',
+  reference: 'ORD-MXR0805C-DFBCCB',
+  productId: coffee.id,
+  variantId: coffee.variants[0]!.id,
+  productName: coffee.name,
+  variantLabel: '250 g · En grano',
+  quantity: 2,
+  unitPriceInCents: 2_600_000,
+  productAmountInCents: 5_200_000,
+  baseFeeInCents: 200_000,
+  deliveryFeeInCents: 1_000_000,
+  totalInCents: 6_400_000,
+  currency: 'COP',
+  status: 'APPROVED' as const,
+  statusMessage: null,
+  cardBrand: 'VISA',
+  cardLastFour: '4242',
+  deliveryStatus: 'ASSIGNED',
+  fortune: 'Las mejores ideas aparecen entre el primer y el segundo sorbo.' as string | null,
+  createdAt: '2026-12-17T12:00:00.000Z',
+  finalizedAt: '2026-12-17T12:00:04.000Z',
+};

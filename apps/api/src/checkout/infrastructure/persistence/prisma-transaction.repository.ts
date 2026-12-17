@@ -3,6 +3,7 @@ import { TransactionStatus } from '@repo/shared';
 
 import type {
   Delivery as DeliveryRow,
+  Fortune as FortuneRow,
   Transaction as TransactionRow,
 } from '../../../generated/prisma/client';
 import type { PersistenceError } from '../../../shared/domain/domain-error';
@@ -29,9 +30,12 @@ const isIdempotencyKeyViolation = (cause: unknown): boolean =>
   (cause as { code?: unknown }).code === 'P2002' &&
   JSON.stringify((cause as { meta?: unknown }).meta ?? {}).includes('idempotency');
 
-type TransactionWithDelivery = TransactionRow & { delivery: DeliveryRow | null };
+type TransactionWithDelivery = TransactionRow & {
+  delivery: DeliveryRow | null;
+  fortune: Pick<FortuneRow, 'message'> | null;
+};
 
-const withDelivery = { delivery: true } as const;
+const withDelivery = { delivery: true, fortune: true } as const;
 
 export const toTransaction = (row: TransactionWithDelivery): Transaction => ({
   id: row.id,
@@ -53,6 +57,7 @@ export const toTransaction = (row: TransactionWithDelivery): Transaction => ({
   cardBrand: row.cardBrand,
   cardLastFour: row.cardLastFour,
   deliveryStatus: row.delivery?.status ?? DeliveryStatus.Pending,
+  fortune: row.fortune?.message ?? null,
   createdAt: row.createdAt,
   finalizedAt: row.finalizedAt,
 });
@@ -85,10 +90,18 @@ export class PrismaTransactionRepository implements TransactionRepository {
           update: { fullName: customer.fullName, phoneNumber: customer.phoneNumber },
         });
 
+        const fortunes = await tx.fortune.findMany({
+          where: { active: true },
+          select: { id: true },
+          orderBy: { id: 'asc' },
+        });
+        const fortuneId = fortunes[Math.floor(Math.random() * fortunes.length)]?.id ?? null;
+
         return tx.transaction.create({
           data: {
             ...transaction,
             customerId,
+            fortuneId,
             delivery: { create: { recipientName: customer.fullName, ...delivery } },
           },
           include: withDelivery,

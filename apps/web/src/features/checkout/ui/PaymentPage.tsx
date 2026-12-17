@@ -6,7 +6,6 @@ import {
   MAX_INSTALLMENTS,
   calculateCheckoutTotal,
   detectCardBrand,
-  findMunicipality,
   municipalitiesOf,
   sanitizeCardNumber,
 } from '@repo/shared';
@@ -24,6 +23,7 @@ import { findVariant, variantLabel } from '../../catalog/model/variants';
 import { useGetCheckoutConfigQuery } from '../api/checkout.api';
 import type { CheckoutItem } from '../model/checkout.slice';
 import { contactSaved } from '../model/checkout.slice';
+import { cityName } from '../model/city';
 import type { PaymentField, PaymentFormErrors, PaymentFormValues } from '../model/payment-form';
 import {
   emptyPaymentForm,
@@ -345,11 +345,6 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
       )}
     </div>
   );
-}
-
-function cityName(code: string): string {
-  const location = findMunicipality(code);
-  return location ? `${location.name}, ${location.departmentName}` : '';
 }
 
 function CheckoutSteps({ backTo }: { backTo: string }) {
