@@ -8,6 +8,11 @@ import { configureApp } from '../src/app.setup.js';
 import type { Env } from '../src/config/env.js';
 import { env, loadEnv } from '../src/config/env.js';
 
+const baseConfig = {
+  CORS_ORIGINS: 'http://localhost:5173',
+  DATABASE_URL: 'postgresql://payments:payments@localhost:5432/payments',
+};
+
 async function createApp(config: Env = env): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication({ logger: false });
@@ -78,15 +83,13 @@ describe('Configurable behavior (e2e)', () => {
   });
 
   it('does not expose the docs when Swagger is disabled', async () => {
-    app = await createApp(
-      loadEnv({ CORS_ORIGINS: 'http://localhost:5173', SWAGGER_ENABLED: 'false' }),
-    );
+    app = await createApp(loadEnv({ ...baseConfig, SWAGGER_ENABLED: 'false' }));
 
     await request(app.getHttpServer()).get('/docs-json').expect(404);
   });
 
   it('answers 429 once a client exceeds the limit, but never throttles health checks', async () => {
-    app = await createApp(loadEnv({ CORS_ORIGINS: 'http://localhost:5173', THROTTLE_LIMIT: '3' }));
+    app = await createApp(loadEnv({ ...baseConfig, THROTTLE_LIMIT: '3' }));
     const server = app.getHttpServer();
     for (let attempt = 0; attempt < 3; attempt += 1) {
       await request(server).get('/api/unknown').expect(404);
