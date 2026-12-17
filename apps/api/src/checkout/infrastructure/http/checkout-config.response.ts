@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import type { CheckoutConfig } from '../../application/get-checkout-config.use-case.js';
+import type { CheckoutConfig } from '../../application/get-checkout-config.use-case';
 
 export class CheckoutConfigResponse {
   @ApiProperty({ description: 'Public key used by the browser to tokenize the card' })

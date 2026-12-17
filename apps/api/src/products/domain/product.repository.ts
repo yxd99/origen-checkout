@@ -1,6 +1,6 @@
-import type { PersistenceError } from '../../shared/domain/domain-error.js';
-import type { AsyncResult } from '../../shared/domain/result.js';
-import type { Product } from './product.js';
+import type { PersistenceError } from '../../shared/domain/domain-error';
+import type { AsyncResult } from '../../shared/domain/result';
+import type { Product } from './product';
 
 export const PRODUCT_REPOSITORY = Symbol('ProductRepository');
 

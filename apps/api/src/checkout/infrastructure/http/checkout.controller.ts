@@ -14,13 +14,13 @@ import type { CreateTransactionRequest } from '@repo/shared';
 import { createTransactionSchema } from '@repo/shared';
 import { z } from 'zod';
 
-import { toHttpException } from '../../../shared/infrastructure/http/domain-error.mapper.js';
-import { ZodValidationPipe } from '../../../shared/infrastructure/http/zod-validation.pipe.js';
-import { CreateTransactionUseCase } from '../../application/create-transaction.use-case.js';
-import { GetCheckoutConfigUseCase } from '../../application/get-checkout-config.use-case.js';
-import { GetTransactionUseCase } from '../../application/get-transaction.use-case.js';
-import { CheckoutConfigResponse } from './checkout-config.response.js';
-import { TransactionResponse } from './transaction.response.js';
+import { toHttpException } from '../../../shared/infrastructure/http/domain-error.mapper';
+import { ZodValidationPipe } from '../../../shared/infrastructure/http/zod-validation.pipe';
+import { CreateTransactionUseCase } from '../../application/create-transaction.use-case';
+import { GetCheckoutConfigUseCase } from '../../application/get-checkout-config.use-case';
+import { GetTransactionUseCase } from '../../application/get-transaction.use-case';
+import { CheckoutConfigResponse } from './checkout-config.response';
+import { TransactionResponse } from './transaction.response';
 
 const idempotencyKeyPipe = new ZodValidationPipe(
   z

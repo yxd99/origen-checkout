@@ -3,7 +3,7 @@ import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { STATUS_CODES } from 'node:http';
 
-import type { ErrorBody } from './error-body.js';
+import type { ErrorBody } from './error-body';
 
 interface HttpExceptionPayload {
   code?: string;

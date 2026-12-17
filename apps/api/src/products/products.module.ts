@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 
-import { GetProductUseCase } from './application/get-product.use-case.js';
-import { ListProductsUseCase } from './application/list-products.use-case.js';
-import type { ProductRepository } from './domain/product.repository.js';
-import { PRODUCT_REPOSITORY } from './domain/product.repository.js';
-import { ProductsController } from './infrastructure/http/products.controller.js';
-import { PrismaProductRepository } from './infrastructure/persistence/prisma-product.repository.js';
+import { GetProductUseCase } from './application/get-product.use-case';
+import { ListProductsUseCase } from './application/list-products.use-case';
+import type { ProductRepository } from './domain/product.repository';
+import { PRODUCT_REPOSITORY } from './domain/product.repository';
+import { ProductsController } from './infrastructure/http/products.controller';
+import { PrismaProductRepository } from './infrastructure/persistence/prisma-product.repository';
 
 @Module({
   controllers: [ProductsController],

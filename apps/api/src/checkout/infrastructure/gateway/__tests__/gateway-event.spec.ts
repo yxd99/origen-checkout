@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it } from '@jest/globals';
 
-import { verifyGatewayEvent } from '../gateway-event.js';
+import { verifyGatewayEvent } from '../gateway-event';
 
 const secret = 'test_events_secret';
 

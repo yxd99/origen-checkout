@@ -9,9 +9,9 @@ import {
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
-import { toHttpException } from '../../../shared/infrastructure/http/domain-error.mapper.js';
-import { ApplyPaymentUpdateUseCase } from '../../application/apply-payment-update.use-case.js';
-import { verifyGatewayEvent } from '../gateway/gateway-event.js';
+import { toHttpException } from '../../../shared/infrastructure/http/domain-error.mapper';
+import { ApplyPaymentUpdateUseCase } from '../../application/apply-payment-update.use-case';
+import { verifyGatewayEvent } from '../gateway/gateway-event';
 
 export const GATEWAY_EVENTS_SECRET = Symbol('GatewayEventsSecret');
 

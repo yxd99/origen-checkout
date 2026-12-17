@@ -4,24 +4,24 @@ import { TransactionStatus } from '@repo/shared';
 import type {
   Delivery as DeliveryRow,
   Transaction as TransactionRow,
-} from '../../../generated/prisma/client.js';
-import type { PersistenceError } from '../../../shared/domain/domain-error.js';
-import { persistenceError } from '../../../shared/domain/domain-error.js';
-import { AsyncResult, err, ok } from '../../../shared/domain/result.js';
-import { PrismaService } from '../../../shared/infrastructure/database/prisma.service.js';
+} from '../../../generated/prisma/client';
+import type { PersistenceError } from '../../../shared/domain/domain-error';
+import { persistenceError } from '../../../shared/domain/domain-error';
+import { AsyncResult, err, ok } from '../../../shared/domain/result';
+import { PrismaService } from '../../../shared/infrastructure/database/prisma.service';
 import type {
   IdempotencyConflictError,
   InsufficientStockError,
-} from '../../domain/checkout.errors.js';
-import { idempotencyConflict, insufficientStock } from '../../domain/checkout.errors.js';
-import type { Transaction } from '../../domain/transaction.js';
-import { DeliveryStatus } from '../../domain/transaction.js';
+} from '../../domain/checkout.errors';
+import { idempotencyConflict, insufficientStock } from '../../domain/checkout.errors';
+import type { Transaction } from '../../domain/transaction';
+import { DeliveryStatus } from '../../domain/transaction';
 import type {
   GatewayAttachment,
   PendingTransactionDraft,
   TransactionOutcome,
   TransactionRepository,
-} from '../../domain/transaction.repository.js';
+} from '../../domain/transaction.repository';
 
 const isIdempotencyKeyViolation = (cause: unknown): boolean =>
   typeof cause === 'object' &&

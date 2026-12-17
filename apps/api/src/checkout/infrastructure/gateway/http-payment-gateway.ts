@@ -2,16 +2,16 @@ import { createHash } from 'node:crypto';
 
 import { Logger } from '@nestjs/common';
 
-import { AsyncResult, err, ok } from '../../../shared/domain/result.js';
+import { AsyncResult, err, ok } from '../../../shared/domain/result';
 import type {
   AcceptanceTokens,
   CardPaymentRequest,
   GatewayPayment,
   PaymentGateway,
   PaymentGatewayError,
-} from '../../domain/payment-gateway.js';
-import type { GatewayTransactionData } from './gateway-transaction.js';
-import { toGatewayPayment } from './gateway-transaction.js';
+} from '../../domain/payment-gateway';
+import type { GatewayTransactionData } from './gateway-transaction';
+import { toGatewayPayment } from './gateway-transaction';
 
 export interface GatewayConfig {
   baseUrl: string;

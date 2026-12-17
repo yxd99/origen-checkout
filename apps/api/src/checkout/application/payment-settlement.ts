@@ -1,10 +1,10 @@
 import { TransactionStatus } from '@repo/shared';
 
-import type { PersistenceError } from '../../shared/domain/domain-error.js';
-import { AsyncResult, ok } from '../../shared/domain/result.js';
-import type { GatewayPayment } from '../domain/payment-gateway.js';
-import type { Transaction } from '../domain/transaction.js';
-import type { TransactionRepository } from '../domain/transaction.repository.js';
+import type { PersistenceError } from '../../shared/domain/domain-error';
+import { AsyncResult, ok } from '../../shared/domain/result';
+import type { GatewayPayment } from '../domain/payment-gateway';
+import type { Transaction } from '../domain/transaction';
+import type { TransactionRepository } from '../domain/transaction.repository';
 
 export const ORPHAN_TRANSACTION_AFTER_MS = 10 * 60 * 1000;
 

@@ -1,7 +1,7 @@
 import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 
-import type { ReconcilePendingTransactionsUseCase } from '../../application/reconcile-pending-transactions.use-case.js';
+import type { ReconcilePendingTransactionsUseCase } from '../../application/reconcile-pending-transactions.use-case';
 
 export class ReconciliationScheduler implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(ReconciliationScheduler.name);

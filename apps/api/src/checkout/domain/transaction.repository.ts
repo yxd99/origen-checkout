@@ -1,9 +1,9 @@
 import type { Customer, Delivery, FinalTransactionStatus } from '@repo/shared';
 
-import type { PersistenceError } from '../../shared/domain/domain-error.js';
-import type { AsyncResult } from '../../shared/domain/result.js';
-import type { IdempotencyConflictError, InsufficientStockError } from './checkout.errors.js';
-import type { Transaction } from './transaction.js';
+import type { PersistenceError } from '../../shared/domain/domain-error';
+import type { AsyncResult } from '../../shared/domain/result';
+import type { IdempotencyConflictError, InsufficientStockError } from './checkout.errors';
+import type { Transaction } from './transaction';
 
 export const TRANSACTION_REPOSITORY = Symbol('TransactionRepository');
 

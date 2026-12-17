@@ -1,7 +1,7 @@
 import type { TransactionStatus } from '@repo/shared';
 
-import type { DomainError } from '../../shared/domain/domain-error.js';
-import type { AsyncResult } from '../../shared/domain/result.js';
+import type { DomainError } from '../../shared/domain/domain-error';
+import type { AsyncResult } from '../../shared/domain/result';
 
 export const PAYMENT_GATEWAY = Symbol('PaymentGateway');
 

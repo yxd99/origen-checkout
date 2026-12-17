@@ -1,27 +1,27 @@
 import { Module } from '@nestjs/common';
 
-import { env } from '../config/env.js';
-import type { ProductRepository } from '../products/domain/product.repository.js';
-import { PRODUCT_REPOSITORY } from '../products/domain/product.repository.js';
-import { ProductsModule } from '../products/products.module.js';
-import { ApplyPaymentUpdateUseCase } from './application/apply-payment-update.use-case.js';
-import { CreateTransactionUseCase } from './application/create-transaction.use-case.js';
-import { GetCheckoutConfigUseCase } from './application/get-checkout-config.use-case.js';
-import { GetTransactionUseCase } from './application/get-transaction.use-case.js';
-import { PaymentSettlement } from './application/payment-settlement.js';
-import { ReconcilePendingTransactionsUseCase } from './application/reconcile-pending-transactions.use-case.js';
-import type { PaymentGateway } from './domain/payment-gateway.js';
-import { PAYMENT_GATEWAY } from './domain/payment-gateway.js';
-import type { TransactionRepository } from './domain/transaction.repository.js';
-import { TRANSACTION_REPOSITORY } from './domain/transaction.repository.js';
-import { HttpPaymentGateway } from './infrastructure/gateway/http-payment-gateway.js';
-import { CheckoutController } from './infrastructure/http/checkout.controller.js';
+import { env } from '../config/env';
+import type { ProductRepository } from '../products/domain/product.repository';
+import { PRODUCT_REPOSITORY } from '../products/domain/product.repository';
+import { ProductsModule } from '../products/products.module';
+import { ApplyPaymentUpdateUseCase } from './application/apply-payment-update.use-case';
+import { CreateTransactionUseCase } from './application/create-transaction.use-case';
+import { GetCheckoutConfigUseCase } from './application/get-checkout-config.use-case';
+import { GetTransactionUseCase } from './application/get-transaction.use-case';
+import { PaymentSettlement } from './application/payment-settlement';
+import { ReconcilePendingTransactionsUseCase } from './application/reconcile-pending-transactions.use-case';
+import type { PaymentGateway } from './domain/payment-gateway';
+import { PAYMENT_GATEWAY } from './domain/payment-gateway';
+import type { TransactionRepository } from './domain/transaction.repository';
+import { TRANSACTION_REPOSITORY } from './domain/transaction.repository';
+import { HttpPaymentGateway } from './infrastructure/gateway/http-payment-gateway';
+import { CheckoutController } from './infrastructure/http/checkout.controller';
 import {
   GATEWAY_EVENTS_SECRET,
   PaymentWebhookController,
-} from './infrastructure/http/payment-webhook.controller.js';
-import { ReconciliationScheduler } from './infrastructure/jobs/reconciliation.scheduler.js';
-import { PrismaTransactionRepository } from './infrastructure/persistence/prisma-transaction.repository.js';
+} from './infrastructure/http/payment-webhook.controller';
+import { ReconciliationScheduler } from './infrastructure/jobs/reconciliation.scheduler';
+import { PrismaTransactionRepository } from './infrastructure/persistence/prisma-transaction.repository';
 
 const fees = {
   baseFeeInCents: env.BASE_FEE_IN_CENTS,

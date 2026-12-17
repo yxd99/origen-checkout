@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it, jest } from '@jest/globals';
 
-import type { CardPaymentRequest } from '../../../domain/payment-gateway.js';
-import type { GatewayConfig } from '../http-payment-gateway.js';
-import { HttpPaymentGateway } from '../http-payment-gateway.js';
+import type { CardPaymentRequest } from '../../../domain/payment-gateway';
+import type { GatewayConfig } from '../http-payment-gateway';
+import { HttpPaymentGateway } from '../http-payment-gateway';
 
 const config: GatewayConfig = {
   baseUrl: 'https://sandbox.gateway.test/v1',

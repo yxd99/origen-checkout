@@ -1,6 +1,6 @@
-import type { AsyncResult } from '../../shared/domain/result.js';
-import type { PaymentGateway, PaymentGatewayError } from '../domain/payment-gateway.js';
-import type { CheckoutFees } from './create-transaction.use-case.js';
+import type { AsyncResult } from '../../shared/domain/result';
+import type { PaymentGateway, PaymentGatewayError } from '../domain/payment-gateway';
+import type { CheckoutFees } from './create-transaction.use-case';
 
 export interface CheckoutSettings extends CheckoutFees {
   publicKey: string;

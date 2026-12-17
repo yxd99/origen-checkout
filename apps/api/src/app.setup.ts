@@ -4,15 +4,12 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 
-import type { Env } from './config/env.js';
-import { env } from './config/env.js';
-import type { ErrorBody } from './shared/infrastructure/http/error-body.js';
-import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter.js';
-import { LoggingInterceptor } from './shared/infrastructure/http/logging.interceptor.js';
-import {
-  REQUEST_ID_HEADER,
-  requestId,
-} from './shared/infrastructure/http/request-id.middleware.js';
+import type { Env } from './config/env';
+import { env } from './config/env';
+import type { ErrorBody } from './shared/infrastructure/http/error-body';
+import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter';
+import { LoggingInterceptor } from './shared/infrastructure/http/logging.interceptor';
+import { REQUEST_ID_HEADER, requestId } from './shared/infrastructure/http/request-id.middleware';
 
 export const API_PREFIX = 'api';
 const HEALTH_PATH = `/${API_PREFIX}/health`;

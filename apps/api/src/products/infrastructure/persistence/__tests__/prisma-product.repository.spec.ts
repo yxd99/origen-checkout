@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import type { PrismaService } from '../../../../shared/infrastructure/database/prisma.service.js';
-import { PrismaProductRepository } from '../prisma-product.repository.js';
+import type { PrismaService } from '../../../../shared/infrastructure/database/prisma.service';
+import { PrismaProductRepository } from '../prisma-product.repository';
 
 const row = {
   id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',

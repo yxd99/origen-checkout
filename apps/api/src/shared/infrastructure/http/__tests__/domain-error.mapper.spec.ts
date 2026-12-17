@@ -1,7 +1,7 @@
 import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from '@jest/globals';
 
-import { toHttpException } from '../domain-error.mapper.js';
+import { toHttpException } from '../domain-error.mapper';
 
 describe('toHttpException', () => {
   it.each([

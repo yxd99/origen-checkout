@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { checkoutFees, FakeGateway } from '../../../../test/doubles/checkout.js';
-import { GetCheckoutConfigUseCase } from '../get-checkout-config.use-case.js';
+import { checkoutFees, FakeGateway } from '../../../../test/doubles/checkout';
+import { GetCheckoutConfigUseCase } from '../get-checkout-config.use-case';
 
 const fees = checkoutFees;
 

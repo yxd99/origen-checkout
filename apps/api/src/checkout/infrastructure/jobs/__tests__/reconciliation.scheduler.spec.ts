@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import type {
   ReconcilePendingTransactionsUseCase,
   ReconciliationSummary,
-} from '../../../application/reconcile-pending-transactions.use-case.js';
-import type { PersistenceError } from '../../../../shared/domain/domain-error.js';
-import type { Result } from '../../../../shared/domain/result.js';
-import { AsyncResult, err, ok } from '../../../../shared/domain/result.js';
-import { ReconciliationScheduler } from '../reconciliation.scheduler.js';
+} from '../../../application/reconcile-pending-transactions.use-case';
+import type { PersistenceError } from '../../../../shared/domain/domain-error';
+import type { Result } from '../../../../shared/domain/result';
+import { AsyncResult, err, ok } from '../../../../shared/domain/result';
+import { ReconciliationScheduler } from '../reconciliation.scheduler';
 
 function useCaseReturning(...results: Result<ReconciliationSummary, PersistenceError>[]) {
   const execute = jest.fn(() =>

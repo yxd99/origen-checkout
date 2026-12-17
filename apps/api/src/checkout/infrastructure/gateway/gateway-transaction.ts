@@ -1,6 +1,6 @@
 import { isTransactionStatus, TransactionStatus } from '@repo/shared';
 
-import type { GatewayPayment } from '../../domain/payment-gateway.js';
+import type { GatewayPayment } from '../../domain/payment-gateway';
 
 export interface GatewayTransactionData {
   id: string;

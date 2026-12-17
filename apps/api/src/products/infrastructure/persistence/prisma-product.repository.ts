@@ -1,12 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { Product as ProductRow } from '../../../generated/prisma/client.js';
-import type { PersistenceError } from '../../../shared/domain/domain-error.js';
-import { persistenceError } from '../../../shared/domain/domain-error.js';
-import { AsyncResult } from '../../../shared/domain/result.js';
-import { PrismaService } from '../../../shared/infrastructure/database/prisma.service.js';
-import type { Product } from '../../domain/product.js';
-import type { ProductRepository } from '../../domain/product.repository.js';
+import type { Product as ProductRow } from '../../../generated/prisma/client';
+import type { PersistenceError } from '../../../shared/domain/domain-error';
+import { persistenceError } from '../../../shared/domain/domain-error';
+import { AsyncResult } from '../../../shared/domain/result';
+import { PrismaService } from '../../../shared/infrastructure/database/prisma.service';
+import type { Product } from '../../domain/product';
+import type { ProductRepository } from '../../domain/product.repository';
 
 export const toProduct = (row: ProductRow): Product => ({
   id: row.id,
