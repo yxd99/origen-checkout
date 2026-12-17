@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+z.config({ jitless: true });
+
 const schema = z.object({
   VITE_API_URL: z.url(),
 });
