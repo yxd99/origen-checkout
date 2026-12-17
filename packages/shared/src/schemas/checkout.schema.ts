@@ -14,7 +14,7 @@ export const paymentSchema = z.object({
 });
 
 export const createTransactionSchema = z.object({
-  productId: z.uuid(),
+  variantId: z.uuid(),
   quantity: z.number().int().min(1).max(MAX_UNITS_PER_ORDER),
   customer: customerSchema,
   delivery: deliverySchema,

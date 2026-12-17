@@ -8,20 +8,24 @@ import { configureApp } from '../src/app.setup';
 import { PAYMENT_GATEWAY } from '../src/checkout/domain/payment-gateway';
 import { TRANSACTION_REPOSITORY } from '../src/checkout/domain/transaction.repository';
 import { PRODUCT_REPOSITORY } from '../src/products/domain/product.repository';
-import { coffee, FakeGateway, InMemoryProducts, InMemoryTransactions } from './doubles/checkout';
+import {
+  coffeeVariant,
+  FakeGateway,
+  InMemoryProducts,
+  InMemoryTransactions,
+} from './doubles/checkout';
 
 const products = new InMemoryProducts();
 const transactions = new InMemoryTransactions(products);
 const gateway = new FakeGateway();
 
 const body = {
-  productId: coffee.id,
+  variantId: coffeeVariant.id,
   quantity: 1,
   customer: { fullName: 'Yesid Hernandez', email: 'yesid@example.com', phoneNumber: '3001234567' },
   delivery: {
     addressLine1: 'Calle 10 # 20-30',
-    city: 'Armenia',
-    region: 'Quindío',
+    municipalityCode: '63001',
     phoneNumber: '3001234567',
   },
   payment: {
@@ -76,6 +80,9 @@ describe('Checkout (e2e)', () => {
 
     expect(response.body).toMatchObject({
       status: 'PENDING',
+      variantId: coffeeVariant.id,
+      productName: 'Café Sierra Nevada',
+      variantLabel: '500 g · En grano',
       quantity: 1,
       totalInCents: 6_000_000,
       cardLastFour: '4242',
@@ -121,6 +128,29 @@ describe('Checkout (e2e)', () => {
         expect.objectContaining({ field: 'payment.cardToken' }),
       ]),
     );
+  });
+
+  it('POST /api/transactions answers 400 when the city is not in DIVIPOLA', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .send({ ...body, delivery: { ...body.delivery, municipalityCode: '63999' } })
+      .expect(400);
+
+    expect(response.body.details).toEqual([
+      expect.objectContaining({
+        field: 'delivery.municipalityCode',
+        message: 'Select a valid city',
+      }),
+    ]);
+  });
+
+  it('POST /api/transactions answers 404 for an unknown product variant', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .send({ ...body, variantId: '0193f1a2-7c4e-7a3b-9d10-000000000000' })
+      .expect(404);
+
+    expect(response.body).toMatchObject({ code: 'PRODUCT_VARIANT_NOT_FOUND' });
   });
 
   it('POST /api/transactions answers 409 when there is not enough stock', async () => {

@@ -1,9 +1,9 @@
-import type { Customer, Delivery, FinalTransactionStatus } from '@repo/shared';
+import type { Customer, FinalTransactionStatus } from '@repo/shared';
 
 import type { PersistenceError } from '../../shared/domain/domain-error';
 import type { AsyncResult } from '../../shared/domain/result';
 import type { IdempotencyConflictError, InsufficientStockError } from './checkout.errors';
-import type { Transaction } from './transaction';
+import type { DeliveryAddress, Transaction } from './transaction';
 
 export const TRANSACTION_REPOSITORY = Symbol('TransactionRepository');
 
@@ -11,6 +11,9 @@ export interface PendingTransactionDraft {
   reference: string;
   idempotencyKey: string | null;
   productId: string;
+  variantId: string;
+  productName: string;
+  variantLabel: string | null;
   quantity: number;
   unitPriceInCents: number;
   productAmountInCents: number;
@@ -19,7 +22,7 @@ export interface PendingTransactionDraft {
   totalInCents: number;
   currency: string;
   customer: Customer;
-  delivery: Delivery;
+  delivery: DeliveryAddress;
 }
 
 export interface GatewayAttachment {

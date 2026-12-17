@@ -10,10 +10,23 @@ export type DeliveryStatus = (typeof DeliveryStatus)[keyof typeof DeliveryStatus
 
 export const DELIVERY_STATUSES = Object.values(DeliveryStatus);
 
+export interface DeliveryAddress {
+  addressLine1: string;
+  addressLine2?: string | undefined;
+  municipalityCode: string;
+  city: string;
+  region: string;
+  postalCode?: string | undefined;
+  phoneNumber: string;
+}
+
 export interface Transaction {
   id: string;
   reference: string;
   productId: string;
+  variantId: string;
+  productName: string;
+  variantLabel: string | null;
   quantity: number;
   unitPriceInCents: number;
   productAmountInCents: number;

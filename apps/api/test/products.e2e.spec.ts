@@ -5,32 +5,23 @@ import request from 'supertest';
 
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import type { Product } from '../src/products/domain/product';
-import type { ProductRepository } from '../src/products/domain/product.repository';
 import { PRODUCT_REPOSITORY } from '../src/products/domain/product.repository';
-import { AsyncResult, err, ok } from '../src/shared/domain/result';
-
-const coffee: Product = {
-  id: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',
-  slug: 'cafe-sierra-nevada-500g',
-  name: 'Café Sierra Nevada 500 g',
-  description: 'Café de origen',
-  imageUrl: '/images/products/cafe-sierra-nevada-500g.webp',
-  priceInCents: 4_800_000,
-  currency: 'COP',
-  stock: 25,
-};
+import { AsyncResult, err } from '../src/shared/domain/result';
+import { coffee, productRepositoryWith } from './doubles/products';
 
 let databaseDown = false;
-const fakeRepository: ProductRepository = {
+const repository = productRepositoryWith([coffee]);
+const fakeRepository = {
+  ...repository,
   findAll: () =>
-    AsyncResult.from(
-      databaseDown
-        ? err({ code: 'PERSISTENCE_ERROR' as const, message: 'The data store is not available' })
-        : ok([coffee]),
-    ),
-  findById: (id) => AsyncResult.from(ok(id === coffee.id ? coffee : null)),
+    databaseDown
+      ? AsyncResult.from(
+          err({ code: 'PERSISTENCE_ERROR' as const, message: 'The data store is not available' }),
+        )
+      : repository.findAll(),
 };
+
+const coffeeResponse = { ...coffee, fromPriceInCents: 2_600_000, totalStock: 77 };
 
 describe('Products (e2e)', () => {
   let app: INestApplication;
@@ -49,10 +40,10 @@ describe('Products (e2e)', () => {
     await app.close();
   });
 
-  it('GET /api/products lists products with their stock', async () => {
+  it('GET /api/products lists products with their variants, starting price and stock', async () => {
     const response = await request(app.getHttpServer()).get('/api/products').expect(200);
 
-    expect(response.body).toEqual([coffee]);
+    expect(response.body).toEqual([coffeeResponse]);
   });
 
   it('GET /api/products/:id returns one product', async () => {
@@ -60,7 +51,7 @@ describe('Products (e2e)', () => {
       .get(`/api/products/${coffee.id}`)
       .expect(200);
 
-    expect(response.body).toEqual(coffee);
+    expect(response.body).toEqual(coffeeResponse);
   });
 
   it('GET /api/products/:id answers 404 with the domain error code', async () => {

@@ -37,6 +37,9 @@ export const toTransaction = (row: TransactionWithDelivery): Transaction => ({
   id: row.id,
   reference: row.reference,
   productId: row.productId,
+  variantId: row.variantId,
+  productName: row.productName,
+  variantLabel: row.variantLabel,
   quantity: row.quantity,
   unitPriceInCents: row.unitPriceInCents,
   productAmountInCents: row.productAmountInCents,
@@ -70,8 +73,8 @@ export class PrismaTransactionRepository implements TransactionRepository {
 
     return AsyncResult.fromPromise(
       this.prisma.$transaction(async (tx) => {
-        const reserved = await tx.product.updateMany({
-          where: { id: draft.productId, stock: { gte: draft.quantity } },
+        const reserved = await tx.productVariant.updateMany({
+          where: { id: draft.variantId, stock: { gte: draft.quantity } },
           data: { stock: { decrement: draft.quantity } },
         });
         if (reserved.count === 0) return null;
@@ -96,7 +99,7 @@ export class PrismaTransactionRepository implements TransactionRepository {
     ).andThen((row) =>
       row
         ? ok<Transaction, InsufficientStockError>(toTransaction(row))
-        : err<Transaction, InsufficientStockError>(insufficientStock(draft.productId)),
+        : err<Transaction, InsufficientStockError>(insufficientStock(draft.variantId)),
     );
   }
 
@@ -164,14 +167,14 @@ export class PrismaTransactionRepository implements TransactionRepository {
         });
 
         if (settled.count === 1) {
-          const { productId, quantity } = await tx.transaction.findUniqueOrThrow({ where: { id } });
+          const { variantId, quantity } = await tx.transaction.findUniqueOrThrow({ where: { id } });
           await tx.delivery.update({
             where: { transactionId: id },
             data: { status: approved ? DeliveryStatus.Assigned : DeliveryStatus.Cancelled },
           });
           if (!approved) {
-            await tx.product.update({
-              where: { id: productId },
+            await tx.productVariant.update({
+              where: { id: variantId },
               data: { stock: { increment: quantity } },
             });
           }

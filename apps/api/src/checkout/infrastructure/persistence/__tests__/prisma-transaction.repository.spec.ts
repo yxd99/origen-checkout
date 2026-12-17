@@ -6,11 +6,15 @@ import { PrismaTransactionRepository } from '../prisma-transaction.repository';
 
 const transactionId = '0193f1a2-0000-7000-8000-000000000001';
 const productId = '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10';
+const variantId = '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9c03';
 
 const draft: PendingTransactionDraft = {
   reference: 'ORD-TEST',
   idempotencyKey: 'key-1',
   productId,
+  variantId,
+  productName: 'Café Sierra Nevada',
+  variantLabel: '500 g · En grano',
   quantity: 2,
   unitPriceInCents: 4_800_000,
   productAmountInCents: 9_600_000,
@@ -21,6 +25,7 @@ const draft: PendingTransactionDraft = {
   customer: { fullName: 'Yesid Hernandez', email: 'yesid@example.com', phoneNumber: '3001234567' },
   delivery: {
     addressLine1: 'Calle 10 # 20-30',
+    municipalityCode: '63001',
     city: 'Armenia',
     region: 'Quindío',
     phoneNumber: '3001234567',
@@ -32,6 +37,9 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   reference: 'ORD-TEST',
   idempotencyKey: 'key-1',
   productId,
+  variantId,
+  productName: 'Café Sierra Nevada',
+  variantLabel: '500 g · En grano',
   customerId: 'customer-1',
   quantity: 2,
   unitPriceInCents: 4_800_000,
@@ -56,7 +64,7 @@ type AsyncFn = jest.Mock<(args?: unknown) => Promise<unknown>>;
 
 function fakeClient(options: { reserved?: number; settled?: number; stored?: object } = {}) {
   const tx = {
-    product: {
+    productVariant: {
       updateMany: jest.fn(async () => ({ count: options.reserved ?? 1 })) as AsyncFn,
       update: jest.fn(async () => ({})) as AsyncFn,
     },
@@ -84,8 +92,8 @@ describe('PrismaTransactionRepository', () => {
 
     const result = await repository.createPending(draft);
 
-    expect(tx.product.updateMany).toHaveBeenCalledWith({
-      where: { id: productId, stock: { gte: 2 } },
+    expect(tx.productVariant.updateMany).toHaveBeenCalledWith({
+      where: { id: variantId, stock: { gte: 2 } },
       data: { stock: { decrement: 2 } },
     });
     expect(tx.customer.upsert).toHaveBeenCalledWith(
@@ -96,9 +104,17 @@ describe('PrismaTransactionRepository', () => {
         reference: 'ORD-TEST',
         idempotencyKey: 'key-1',
         customerId: 'customer-1',
+        variantId,
+        productName: 'Café Sierra Nevada',
+        variantLabel: '500 g · En grano',
         totalInCents: 10_800_000,
         delivery: {
-          create: expect.objectContaining({ recipientName: 'Yesid Hernandez', city: 'Armenia' }),
+          create: expect.objectContaining({
+            recipientName: 'Yesid Hernandez',
+            municipalityCode: '63001',
+            city: 'Armenia',
+            region: 'Quindío',
+          }),
         },
       }),
       include: { delivery: true },
@@ -152,7 +168,7 @@ describe('PrismaTransactionRepository', () => {
       where: { transactionId },
       data: { status: 'ASSIGNED' },
     });
-    expect(tx.product.update).not.toHaveBeenCalled();
+    expect(tx.productVariant.update).not.toHaveBeenCalled();
     expect(result.isOk() && result.value.deliveryStatus).toBe('ASSIGNED');
   });
 
@@ -165,8 +181,8 @@ describe('PrismaTransactionRepository', () => {
       where: { transactionId },
       data: { status: 'CANCELLED' },
     });
-    expect(tx.product.update).toHaveBeenCalledWith({
-      where: { id: productId },
+    expect(tx.productVariant.update).toHaveBeenCalledWith({
+      where: { id: variantId },
       data: { stock: { increment: 2 } },
     });
   });
@@ -180,7 +196,7 @@ describe('PrismaTransactionRepository', () => {
     });
 
     expect(tx.delivery.update).not.toHaveBeenCalled();
-    expect(tx.product.update).not.toHaveBeenCalled();
+    expect(tx.productVariant.update).not.toHaveBeenCalled();
     expect(result.isOk() && result.value.status).toBe('APPROVED');
   });
 
@@ -212,7 +228,7 @@ describe('PrismaTransactionRepository', () => {
 
   it('turns database failures into a persistence error', async () => {
     const { tx, repository } = fakeClient();
-    tx.product.updateMany.mockRejectedValueOnce(new Error('deadlock detected'));
+    tx.productVariant.updateMany.mockRejectedValueOnce(new Error('deadlock detected'));
     tx.transaction.findUnique.mockRejectedValueOnce('timeout');
 
     const created = await repository.createPending(draft);

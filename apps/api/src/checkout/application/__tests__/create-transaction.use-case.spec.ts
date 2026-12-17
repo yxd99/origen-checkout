@@ -14,6 +14,10 @@ describe('CreateTransactionUseCase', () => {
     expect(result.isOk() && result.value).toMatchObject({
       reference: 'ORD-TEST',
       status: 'PENDING',
+      productId: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9b10',
+      variantId: '0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9c03',
+      productName: 'Café Sierra Nevada',
+      variantLabel: '500 g · En grano',
       unitPriceInCents: 4_800_000,
       productAmountInCents: 9_600_000,
       baseFeeInCents: 200_000,
@@ -29,7 +33,12 @@ describe('CreateTransactionUseCase', () => {
       currency: 'COP',
       customerEmail: 'yesid@example.com',
       cardToken: 'tok_test_123',
-      shipping: { recipientName: 'Yesid Hernandez', city: 'Armenia' },
+      shipping: {
+        recipientName: 'Yesid Hernandez',
+        municipalityCode: '63001',
+        city: 'Armenia',
+        region: 'Quindío',
+      },
     });
   });
 
@@ -70,14 +79,20 @@ describe('CreateTransactionUseCase', () => {
     expect(world.stock()).toBe(3);
   });
 
-  it('rejects unknown products and quantities above the stock without charging', async () => {
+  it('rejects unknown variants, unknown cities and quantities above the stock without charging', async () => {
     const missing = await world.createTransaction.execute({
       ...checkoutRequest,
-      productId: '0193f1a2-7c4e-7a3b-9d10-000000000000',
+      variantId: '0193f1a2-7c4e-7a3b-9d10-000000000000',
+    });
+    const nowhere = await world.createTransaction.execute({
+      ...checkoutRequest,
+      delivery: { ...checkoutRequest.delivery, municipalityCode: '63999' },
     });
     const tooMany = await world.createTransaction.execute({ ...checkoutRequest, quantity: 4 });
 
-    expect(missing.isErr() && missing.error.code).toBe('PRODUCT_NOT_FOUND');
+    expect(missing.isErr() && missing.error.code).toBe('PRODUCT_VARIANT_NOT_FOUND');
+    expect(nowhere.isErr() && nowhere.error.code).toBe('MUNICIPALITY_NOT_FOUND');
+    expect(world.stock()).toBe(3);
     expect(tooMany.isErr() && tooMany.error.code).toBe('INSUFFICIENT_STOCK');
     expect(world.gateway.requests).toHaveLength(0);
   });
