@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-ground: #f7f7f4;
+  --color-surface: #ffffff;
+  --color-ink: #1b1a17;
+  --color-muted: #5c5a54;
+  --color-line: #e4e2dc;
+  --color-control: #d6d3cb;
+  --color-disabled: #a8a49b;
+  --color-accent: #1e5a47;
+  --color-accent-strong: #143d30;
+  --color-accent-soft: #eef5f1;
+  --color-success-soft: #ddefe6;
+  --color-danger: #b42318;
+  --color-danger-soft: #fbe4e1;
+  --color-warning: #8a4b00;
+  --color-warning-soft: #fff1d6;
+  --color-sand: #e9e4da;
+  --color-sage: #e1e6e3;
+  --color-scrim: rgb(27 26 23 / 0.55);
+  --color-transparent: transparent;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-s: 0.5rem;
+  --radius-m: 0.75rem;
+  --radius-l: 1rem;
+  --radius-xl: 1.25rem;
+
+  --container-page: 72rem;
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size-adjust: from-font;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
