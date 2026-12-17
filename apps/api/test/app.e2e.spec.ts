@@ -107,7 +107,7 @@ describe('API bootstrap (e2e)', () => {
   it('serves the OpenAPI document', async () => {
     const response = await request(app.getHttpServer()).get('/docs-json').expect(200);
 
-    expect(response.body.info.title).toBe('Payment Gateway API');
+    expect(response.body.info.title).toBe('Origen API');
   });
 });
 

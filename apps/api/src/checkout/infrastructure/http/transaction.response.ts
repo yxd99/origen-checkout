@@ -1,20 +1,23 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TRANSACTION_STATUSES, TransactionStatus } from '@repo/shared';
 
-import type { DeliveryStatus, Transaction } from '../../domain/transaction';
-import { DELIVERY_STATUSES } from '../../domain/transaction';
+import type { Transaction } from '../../domain/transaction';
+import { DELIVERY_STATUSES, DeliveryStatus } from '../../domain/transaction';
 
 export class TransactionResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', description: 'Transaction id' })
   id!: string;
 
-  @ApiProperty({ example: 'ORD-MJ4K2Z1A-3F9C21' })
+  @ApiProperty({
+    example: 'ORD-MJ4K2Z1A-3F9C21',
+    description: 'Order number shown to the customer',
+  })
   reference!: string;
 
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', description: 'Product that was bought' })
   productId!: string;
 
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', description: 'Variant that was bought' })
   variantId!: string;
 
   @ApiProperty({
@@ -31,40 +34,66 @@ export class TransactionResponse {
   })
   variantLabel!: string | null;
 
-  @ApiProperty({ example: 2 })
+  @ApiProperty({ type: 'integer', example: 2, description: 'Units bought' })
   quantity!: number;
 
-  @ApiProperty({ example: 4_800_000 })
+  @ApiProperty({
+    type: 'integer',
+    example: 4_800_000,
+    description: 'Unit price when the order was placed, in cents',
+  })
   unitPriceInCents!: number;
 
-  @ApiProperty({ example: 9_600_000 })
+  @ApiProperty({
+    type: 'integer',
+    example: 9_600_000,
+    description: 'Unit price × quantity, in cents',
+  })
   productAmountInCents!: number;
 
-  @ApiProperty({ example: 200_000 })
+  @ApiProperty({ type: 'integer', example: 200_000, description: 'Base fee, in cents' })
   baseFeeInCents!: number;
 
-  @ApiProperty({ example: 1_000_000 })
+  @ApiProperty({ type: 'integer', example: 1_000_000, description: 'Delivery fee, in cents' })
   deliveryFeeInCents!: number;
 
-  @ApiProperty({ example: 10_800_000 })
+  @ApiProperty({ type: 'integer', example: 10_800_000, description: 'Amount charged, in cents' })
   totalInCents!: number;
 
-  @ApiProperty({ example: 'COP' })
+  @ApiProperty({ example: 'COP', description: 'ISO 4217 currency code' })
   currency!: string;
 
-  @ApiProperty({ enum: TRANSACTION_STATUSES })
+  @ApiProperty({
+    enum: TRANSACTION_STATUSES,
+    example: TransactionStatus.Approved,
+    description: '`PENDING` until the gateway answers. Every other status is final',
+  })
   status!: TransactionStatus;
 
-  @ApiProperty({ type: String, nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: null,
+    description: 'Reason given by the gateway when the payment is not approved',
+  })
   statusMessage!: string | null;
 
-  @ApiProperty({ type: String, nullable: true, example: 'VISA' })
+  @ApiProperty({ type: String, nullable: true, example: 'VISA', description: 'Card brand' })
   cardBrand!: string | null;
 
-  @ApiProperty({ type: String, nullable: true, example: '4242' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '4242',
+    description: 'Last four card digits',
+  })
   cardLastFour!: string | null;
 
-  @ApiProperty({ enum: DELIVERY_STATUSES })
+  @ApiProperty({
+    enum: DELIVERY_STATUSES,
+    example: DeliveryStatus.Assigned,
+    description: '`ASSIGNED` once the payment is approved, `CANCELLED` if it is not',
+  })
   deliveryStatus!: DeliveryStatus;
 
   @ApiProperty({
@@ -76,10 +105,15 @@ export class TransactionResponse {
   })
   fortune!: string | null;
 
-  @ApiProperty({ format: 'date-time' })
+  @ApiProperty({ format: 'date-time', description: 'When the order was placed' })
   createdAt!: string;
 
-  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'When the payment reached a final status',
+  })
   finalizedAt!: string | null;
 
   static from(transaction: Transaction): TransactionResponse {

@@ -10,6 +10,7 @@ import type {
   PaymentGateway,
   PaymentGatewayError,
 } from '../../domain/payment-gateway';
+import { paymentGatewayUnavailable } from '../../domain/payment-gateway';
 import type { GatewayTransactionData } from './gateway-transaction';
 import { toGatewayPayment } from './gateway-transaction';
 
@@ -40,11 +41,6 @@ interface TransactionListResponse {
 
 const COUNTRY_CODE = 'CO';
 const PHONE_PREFIX = '57';
-
-const unavailable = (): PaymentGatewayError => ({
-  code: 'PAYMENT_GATEWAY_UNAVAILABLE',
-  message: 'The payment gateway is not available, try again later',
-});
 
 const rejected = (): PaymentGatewayError => ({
   code: 'PAYMENT_REJECTED',
@@ -80,7 +76,7 @@ export class HttpPaymentGateway implements PaymentGateway {
               personalDataAuthToken: data.presigned_personal_data_auth.acceptance_token,
               personalDataAuthPermalink: data.presigned_personal_data_auth.permalink,
             })
-          : err(unavailable()),
+          : err(paymentGatewayUnavailable()),
     );
   }
 
@@ -139,7 +135,7 @@ export class HttpPaymentGateway implements PaymentGateway {
       `/transactions?reference=${encodeURIComponent(reference)}`,
     ).andThen(({ data }) => {
       if (!Array.isArray(data))
-        return err<GatewayPayment | null, PaymentGatewayError>(unavailable());
+        return err<GatewayPayment | null, PaymentGatewayError>(paymentGatewayUnavailable());
       const [first] = data;
       return first
         ? toPaymentResult({ data: first })
@@ -170,7 +166,7 @@ export class HttpPaymentGateway implements PaymentGateway {
         return rejected();
       }
       this.logger.error(`Gateway call ${path} failed: ${String(cause)}`);
-      return unavailable();
+      return paymentGatewayUnavailable();
     });
   }
 }
@@ -192,5 +188,5 @@ function errorType(payload: unknown): string {
 function toPaymentResult({ data }: TransactionResponse) {
   return data?.id
     ? ok<GatewayPayment, PaymentGatewayError>(toGatewayPayment(data))
-    : err<GatewayPayment, PaymentGatewayError>(unavailable());
+    : err<GatewayPayment, PaymentGatewayError>(paymentGatewayUnavailable());
 }

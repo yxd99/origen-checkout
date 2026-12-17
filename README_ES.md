@@ -161,7 +161,7 @@ El token da acceso a una sola compra y no identifica a una persona. Una tienda c
 
 | Carpeta           | Pruebas | Sentencias |   Ramas | Funciones |  Líneas |
 | ----------------- | ------: | ---------: | ------: | --------: | ------: |
-| `apps/api`        |     148 |    98,68 % | 95,39 % |   98,18 % | 99,26 % |
+| `apps/api`        |     154 |    98,76 % | 95,61 % |   98,23 % | 99,30 % |
 | `apps/web`        |     130 |    99,48 % | 96,50 % |   96,34 % | 99,48 % |
 | `packages/shared` |      61 |    95,08 % |   100 % |     100 % |   100 % |
 | `apps/infra`      |      32 |    89,65 % |   100 % |   86,36 % | 89,15 % |
@@ -192,7 +192,7 @@ La tienda abre en http://localhost:5173 y Swagger en http://localhost:3000/docs.
 
 ## Despliegue
 
-Cada pull request pasa por las verificaciones de formato, lint, tipos, pruebas y compilación. Desplegar es un paso aparte y manual: el workflow **Deploy** solo corre desde `main` y solo después de que pasan las verificaciones.
+`main` solo acepta commits firmados que lleguen por un pull request con todas las verificaciones aprobadas: formato, lint, tipos, pruebas y compilación. Desplegar es un paso aparte y manual: el workflow **Deploy** solo corre desde `main` y solo después de que pasan las verificaciones.
 
 Cada versión ejecuta las migraciones y el seed, inicia la versión nueva y espera a que responda bien. Si no lo hace, vuelve la versión anterior y el despliegue falla.
 

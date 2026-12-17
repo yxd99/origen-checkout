@@ -2,10 +2,7 @@ import type { PipeTransform } from '@nestjs/common';
 import { BadRequestException } from '@nestjs/common';
 import type { z } from 'zod';
 
-export interface ValidationDetail {
-  field: string;
-  message: string;
-}
+import type { ValidationDetail } from './error-body';
 
 export class ZodValidationPipe<TSchema extends z.ZodType> implements PipeTransform {
   constructor(private readonly schema: TSchema) {}

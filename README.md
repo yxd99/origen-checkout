@@ -161,7 +161,7 @@ The token opens a single purchase and does not identify a person. A store with a
 
 | Workspace         | Tests | Statements | Branches | Functions |  Lines |
 | ----------------- | ----: | ---------: | -------: | --------: | -----: |
-| `apps/api`        |   148 |     98.68% |   95.39% |    98.18% | 99.26% |
+| `apps/api`        |   154 |     98.76% |   95.61% |    98.23% | 99.30% |
 | `apps/web`        |   130 |     99.48% |   96.50% |    96.34% | 99.48% |
 | `packages/shared` |    61 |     95.08% |     100% |      100% |   100% |
 | `apps/infra`      |    32 |     89.65% |     100% |    86.36% | 89.15% |
@@ -192,7 +192,7 @@ The store opens at http://localhost:5173 and Swagger at http://localhost:3000/do
 
 ## Deployment
 
-Every pull request runs the format, lint, type, test and build checks. Deploying is a separate, manual step: the **Deploy** workflow runs only from `main` and only after the checks pass.
+`main` only accepts signed commits that arrive through a pull request with every check passing: format, lint, types, tests and build. Deploying is a separate, manual step: the **Deploy** workflow runs only from `main` and only after the checks pass.
 
 Each release runs the migrations and the seed, starts the new version and waits for it to be healthy. If it is not, the previous version comes back and the deployment fails.
 
