@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 import { CatalogPage } from '../features/catalog/ui/CatalogPage';
+import { ProductPage } from '../features/catalog/ui/ProductPage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -10,6 +11,7 @@ export const routes: RouteObject[] = [
     Component: AppLayout,
     children: [
       { index: true, Component: CatalogPage },
+      { path: 'productos/:productId', Component: ProductPage },
       { path: '*', Component: NotFoundPage },
     ],
   },

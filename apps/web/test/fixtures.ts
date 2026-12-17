@@ -72,3 +72,13 @@ export const grinder: Product = {
     },
   ],
 };
+
+export const checkoutConfig = {
+  publicKey: 'pub_test_key',
+  baseFeeInCents: 200_000,
+  deliveryFeeInCents: 1_000_000,
+  acceptanceToken: 'acceptance-token',
+  acceptancePermalink: 'https://gateway.example/terms.pdf',
+  personalDataAuthToken: 'personal-data-token',
+  personalDataAuthPermalink: 'https://gateway.example/personal-data.pdf',
+};
