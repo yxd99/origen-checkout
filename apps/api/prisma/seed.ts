@@ -48,9 +48,11 @@ const coffeeVariants = (
 const withPreviousSku = (variants: VariantSeed[], sku: string, previousSku: string) =>
   variants.map((variant) => (variant.sku === sku ? { ...variant, previousSku } : variant));
 
-const single = (slug: string, priceInCents: number, stock: number): VariantSeed[] => [
-  { sku: slug, options: [], priceInCents, stock },
-];
+const optionVariants = (
+  name: string,
+  choices: { value: string; sku: string; priceInCents: number; stock: number }[],
+): VariantSeed[] =>
+  choices.map(({ value, ...variant }) => ({ ...variant, options: [{ name, value }] }));
 
 const products: ProductSeed[] = [
   {
@@ -80,12 +82,17 @@ const products: ProductSeed[] = [
     ),
   },
   {
-    slug: 'prensa-francesa-600ml',
-    name: 'Prensa francesa 600 ml',
+    slug: 'prensa-francesa',
+    previousSlug: 'prensa-francesa-600ml',
+    name: 'Prensa francesa',
     description:
-      'Prensa de vidrio borosilicato con filtro de acero inoxidable. Rinde hasta 4 tazas.',
-    imageUrl: '/images/products/prensa-francesa-600ml.webp',
-    variants: single('prensa-francesa-600ml', 12_900_000, 8),
+      'Prensa de vidrio borosilicato con filtro de acero inoxidable. La de 600 ml rinde hasta 4 tazas.',
+    imageUrl: '/images/products/prensa-francesa.webp',
+    variants: optionVariants('Capacidad', [
+      { value: '350 ml', sku: 'prensa-francesa-350ml', priceInCents: 8_900_000, stock: 10 },
+      { value: '600 ml', sku: 'prensa-francesa-600ml', priceInCents: 12_900_000, stock: 8 },
+      { value: '1 L', sku: 'prensa-francesa-1l', priceInCents: 15_900_000, stock: 6 },
+    ]),
   },
   {
     slug: 'molino-manual-ceramica',
@@ -93,21 +100,53 @@ const products: ProductSeed[] = [
     description:
       'Muelas cónicas de cerámica con molienda ajustable, de espresso a prensa francesa.',
     imageUrl: '/images/products/molino-manual-ceramica.webp',
-    variants: single('molino-manual-ceramica', 18_900_000, 5),
+    variants: optionVariants('Acabado', [
+      {
+        value: 'Acero inoxidable',
+        sku: 'molino-manual-ceramica',
+        priceInCents: 18_900_000,
+        stock: 5,
+      },
+      {
+        value: 'Negro mate',
+        sku: 'molino-manual-ceramica-negro',
+        priceInCents: 19_900_000,
+        stock: 4,
+      },
+    ]),
   },
   {
-    slug: 'cafetera-chemex-6-tazas',
-    name: 'Cafetera Chemex 6 tazas',
+    slug: 'cafetera-chemex',
+    previousSlug: 'cafetera-chemex-6-tazas',
+    name: 'Cafetera Chemex',
     description: 'Cafetera de filtrado en vidrio con collar de madera y cordón de cuero.',
-    imageUrl: '/images/products/cafetera-chemex-6-tazas.webp',
-    variants: single('cafetera-chemex-6-tazas', 21_500_000, 4),
+    imageUrl: '/images/products/cafetera-chemex.webp',
+    variants: optionVariants('Capacidad', [
+      { value: '3 tazas', sku: 'cafetera-chemex-3-tazas', priceInCents: 17_900_000, stock: 5 },
+      { value: '6 tazas', sku: 'cafetera-chemex-6-tazas', priceInCents: 21_500_000, stock: 4 },
+      { value: '8 tazas', sku: 'cafetera-chemex-8-tazas', priceInCents: 24_900_000, stock: 3 },
+    ]),
   },
   {
-    slug: 'filtros-papel-100-unidades',
-    name: 'Filtros de papel x 100',
+    slug: 'filtros-papel',
+    previousSlug: 'filtros-papel-100-unidades',
+    name: 'Filtros de papel',
     description: 'Filtros de papel sin blanquear para métodos de goteo y Chemex.',
-    imageUrl: '/images/products/filtros-papel-100-unidades.webp',
-    variants: single('filtros-papel-100-unidades', 3_200_000, 40),
+    imageUrl: '/images/products/filtros-papel.webp',
+    variants: optionVariants('Cantidad', [
+      {
+        value: '100 unidades',
+        sku: 'filtros-papel-100-unidades',
+        priceInCents: 3_200_000,
+        stock: 40,
+      },
+      {
+        value: '300 unidades',
+        sku: 'filtros-papel-300-unidades',
+        priceInCents: 8_400_000,
+        stock: 20,
+      },
+    ]),
   },
 ];
 
