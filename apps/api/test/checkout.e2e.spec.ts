@@ -13,6 +13,7 @@ import {
   FakeGateway,
   InMemoryProducts,
   InMemoryTransactions,
+  TEST_FORTUNE,
 } from './doubles/checkout';
 
 const products = new InMemoryProducts();
@@ -90,6 +91,7 @@ describe('Checkout (e2e)', () => {
       deliveryStatus: 'PENDING',
       createdAt: '2026-12-16T12:00:00.000Z',
       finalizedAt: null,
+      fortune: null,
     });
     expect(response.body).not.toHaveProperty('gatewayTransactionId');
   });
@@ -109,6 +111,7 @@ describe('Checkout (e2e)', () => {
       id: created.body.id,
       status: 'APPROVED',
       deliveryStatus: 'ASSIGNED',
+      fortune: TEST_FORTUNE,
     });
   });
 
