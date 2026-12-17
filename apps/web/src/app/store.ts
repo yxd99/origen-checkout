@@ -1,9 +1,11 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
+import { checkoutReducer } from '../features/checkout/model/checkout.slice';
 import { api } from '../shared/api/api';
 
 const rootReducer = combineReducers({
   [api.reducerPath]: api.reducer,
+  checkout: checkoutReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
