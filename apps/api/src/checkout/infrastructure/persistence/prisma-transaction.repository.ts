@@ -8,6 +8,7 @@ import type {
 } from '../../../generated/prisma/client';
 import type { PersistenceError } from '../../../shared/domain/domain-error';
 import { persistenceError } from '../../../shared/domain/domain-error';
+import { reportError } from '../../../shared/infrastructure/monitoring/monitoring';
 import { AsyncResult, err, ok } from '../../../shared/domain/result';
 import { PrismaService } from '../../../shared/infrastructure/database/prisma.service';
 import type {
@@ -201,6 +202,7 @@ export class PrismaTransactionRepository implements TransactionRepository {
 
   private readonly onError = (cause: unknown): PersistenceError => {
     this.logger.error(cause instanceof Error ? cause.message : String(cause));
+    reportError(cause);
     return persistenceError();
   };
 }

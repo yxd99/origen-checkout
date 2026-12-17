@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 
 import { AsyncResult, err, ok } from '../../../shared/domain/result';
+import { reportError } from '../../../shared/infrastructure/monitoring/monitoring';
 import type {
   AcceptanceTokens,
   CardPaymentRequest,
@@ -166,6 +167,7 @@ export class HttpPaymentGateway implements PaymentGateway {
         return rejected();
       }
       this.logger.error(`Gateway call ${path} failed: ${String(cause)}`);
+      reportError(cause);
       return paymentGatewayUnavailable();
     });
   }

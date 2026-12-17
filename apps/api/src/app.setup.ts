@@ -11,6 +11,7 @@ import type { ErrorBody } from './shared/infrastructure/http/error-body';
 import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter';
 import { LoggingInterceptor } from './shared/infrastructure/http/logging.interceptor';
 import { setupOpenApi } from './shared/infrastructure/http/openapi';
+import { TRACE_HEADERS } from './shared/infrastructure/monitoring/monitoring';
 import { REQUEST_ID_HEADER, requestId } from './shared/infrastructure/http/request-id.middleware';
 
 export const API_PREFIX = 'api';
@@ -29,6 +30,7 @@ export function configureApp(app: INestApplication, config: Env = env): void {
       'Idempotency-Key',
       TRANSACTION_TOKEN_HEADER,
       REQUEST_ID_HEADER,
+      ...TRACE_HEADERS,
     ],
     exposedHeaders: [REQUEST_ID_HEADER],
     maxAge: 600,

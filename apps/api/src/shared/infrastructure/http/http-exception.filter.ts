@@ -3,6 +3,7 @@ import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { STATUS_CODES } from 'node:http';
 
+import { reportError } from '../monitoring/monitoring';
 import type { ErrorBody } from './error-body';
 
 interface HttpExceptionPayload {
@@ -50,6 +51,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
   private fromUnknown(exception: unknown, path: string): ErrorBody {
     this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+    reportError(exception);
     return {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       error: 'Internal Server Error',
