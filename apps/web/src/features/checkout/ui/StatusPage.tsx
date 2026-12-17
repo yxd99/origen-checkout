@@ -1,6 +1,7 @@
 import { TransactionStatus } from '@repo/shared';
 import type { ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { useParams } from 'react-router';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
@@ -9,6 +10,7 @@ import { formatCop } from '../../../shared/lib/money';
 import { Alert } from '../../../shared/ui/Alert';
 import { Button, ButtonLink } from '../../../shared/ui/Button';
 import { Skeleton } from '../../../shared/ui/Skeleton';
+import { selectAccessToken } from '../../purchases/model/purchases.slice';
 import type { Transaction } from '../api/checkout.api';
 import { useGetTransactionQuery } from '../api/checkout.api';
 import { checkoutReset, paymentFailed } from '../model/checkout.slice';
@@ -42,10 +44,14 @@ const BRAND_NAMES: Record<string, string> = { VISA: 'VISA', MASTERCARD: 'Masterc
 export function StatusPage() {
   const { transactionId = '' } = useParams();
   const [pending, setPending] = useState(true);
-  const query = useGetTransactionQuery(transactionId, {
-    pollingInterval: pending ? STATUS_POLL_INTERVAL_MS : 0,
-    skipPollingIfUnfocused: false,
-  });
+  const accessToken = useAppSelector((state) => selectAccessToken(state, transactionId));
+  const query = useGetTransactionQuery(
+    accessToken ? { id: transactionId, accessToken } : skipToken,
+    {
+      pollingInterval: pending ? STATUS_POLL_INTERVAL_MS : 0,
+      skipPollingIfUnfocused: false,
+    },
+  );
   const transaction = query.data;
   const status = transaction?.status;
 
@@ -54,7 +60,9 @@ export function StatusPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-      {transaction ? (
+      {!accessToken ? (
+        <LoadError notFound onRetry={() => void query.refetch()} />
+      ) : transaction ? (
         <TransactionResult transaction={transaction} />
       ) : query.isError ? (
         <LoadError notFound={isNotFound(query.error)} onRetry={() => void query.refetch()} />
