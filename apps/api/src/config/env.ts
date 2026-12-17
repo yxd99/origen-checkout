@@ -31,6 +31,7 @@ const envSchema = z.object({
   GATEWAY_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
   BASE_FEE_IN_CENTS: z.coerce.number().int().nonnegative().default(200_000),
   DELIVERY_FEE_IN_CENTS: z.coerce.number().int().nonnegative().default(1_000_000),
+  RECONCILE_INTERVAL_MS: z.coerce.number().int().nonnegative().default(60_000),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

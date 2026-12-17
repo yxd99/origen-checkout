@@ -9,6 +9,7 @@ import { CreateTransactionUseCase } from './application/create-transaction.use-c
 import { GetCheckoutConfigUseCase } from './application/get-checkout-config.use-case.js';
 import { GetTransactionUseCase } from './application/get-transaction.use-case.js';
 import { PaymentSettlement } from './application/payment-settlement.js';
+import { ReconcilePendingTransactionsUseCase } from './application/reconcile-pending-transactions.use-case.js';
 import type { PaymentGateway } from './domain/payment-gateway.js';
 import { PAYMENT_GATEWAY } from './domain/payment-gateway.js';
 import type { TransactionRepository } from './domain/transaction.repository.js';
@@ -19,6 +20,7 @@ import {
   GATEWAY_EVENTS_SECRET,
   PaymentWebhookController,
 } from './infrastructure/http/payment-webhook.controller.js';
+import { ReconciliationScheduler } from './infrastructure/jobs/reconciliation.scheduler.js';
 import { PrismaTransactionRepository } from './infrastructure/persistence/prisma-transaction.repository.js';
 
 const fees = {
@@ -77,6 +79,18 @@ const fees = {
       useFactory: (transactions: TransactionRepository, settlement: PaymentSettlement) =>
         new ApplyPaymentUpdateUseCase(transactions, settlement),
       inject: [TRANSACTION_REPOSITORY, PaymentSettlement],
+    },
+    {
+      provide: ReconcilePendingTransactionsUseCase,
+      useFactory: (transactions: TransactionRepository, getTransaction: GetTransactionUseCase) =>
+        new ReconcilePendingTransactionsUseCase(transactions, getTransaction),
+      inject: [TRANSACTION_REPOSITORY, GetTransactionUseCase],
+    },
+    {
+      provide: ReconciliationScheduler,
+      useFactory: (reconcile: ReconcilePendingTransactionsUseCase) =>
+        new ReconciliationScheduler(reconcile, env.RECONCILE_INTERVAL_MS),
+      inject: [ReconcilePendingTransactionsUseCase],
     },
   ],
 })
