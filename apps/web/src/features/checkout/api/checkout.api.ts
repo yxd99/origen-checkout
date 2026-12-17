@@ -32,6 +32,7 @@ export interface Transaction {
   cardBrand: string | null;
   cardLastFour: string | null;
   deliveryStatus: string;
+  fortune: string | null;
   createdAt: string;
   finalizedAt: string | null;
 }
@@ -46,6 +47,9 @@ export const checkoutApi = api.injectEndpoints({
     getCheckoutConfig: build.query<CheckoutConfig, void>({
       query: () => '/checkout/config',
     }),
+    getTransaction: build.query<Transaction, string>({
+      query: (id) => `/transactions/${encodeURIComponent(id)}`,
+    }),
     createTransaction: build.mutation<Transaction, CreateTransactionArgs>({
       query: ({ body, idempotencyKey }) => ({
         url: '/transactions',
@@ -57,4 +61,5 @@ export const checkoutApi = api.injectEndpoints({
   }),
 });
 
-export const { useGetCheckoutConfigQuery, useCreateTransactionMutation } = checkoutApi;
+export const { useGetCheckoutConfigQuery, useGetTransactionQuery, useCreateTransactionMutation } =
+  checkoutApi;

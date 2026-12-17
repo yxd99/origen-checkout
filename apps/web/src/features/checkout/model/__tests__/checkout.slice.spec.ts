@@ -7,6 +7,7 @@ import {
   checkoutReset,
   contactSaved,
   itemSelected,
+  paymentFailed,
   paymentAttemptCleared,
   paymentAttemptStarted,
   quantityChanged,
@@ -81,5 +82,14 @@ describe('checkout slice', () => {
 
     expect(checkoutReducer(paying, itemSelected(item)).paymentAttemptKey).toBeNull();
     expect(checkoutReducer(paying, quantityChanged(3)).paymentAttemptKey).toBeNull();
+  });
+
+  it('keeps the order but forgets the failed transaction so the customer can pay again', () => {
+    const state = checkoutReducer(
+      { item, contact, transactionId: 't-1', paymentAttemptKey: 'key-1' },
+      paymentFailed(),
+    );
+
+    expect(state).toEqual({ item, contact, transactionId: null, paymentAttemptKey: null });
   });
 });
