@@ -1,4 +1,9 @@
-export type CardBrand = 'VISA' | 'MASTERCARD';
+export const CardBrand = {
+  Visa: 'VISA',
+  Mastercard: 'MASTERCARD',
+} as const;
+
+export type CardBrand = (typeof CardBrand)[keyof typeof CardBrand];
 
 const MIN_CARD_LENGTH = 12;
 const MAX_CARD_LENGTH = 19;
@@ -27,12 +32,12 @@ export function isValidLuhn(cardNumber: string): boolean {
 
 export function detectCardBrand(cardNumber: string): CardBrand | null {
   const digits = sanitizeCardNumber(cardNumber);
-  if (digits.startsWith('4')) return 'VISA';
-  if (/^5[1-5]/.test(digits)) return 'MASTERCARD';
+  if (digits.startsWith('4')) return CardBrand.Visa;
+  if (/^5[1-5]/.test(digits)) return CardBrand.Mastercard;
 
   if (digits.length >= 4) {
     const prefix = Number(digits.slice(0, 4));
-    if (prefix >= 2221 && prefix <= 2720) return 'MASTERCARD';
+    if (prefix >= 2221 && prefix <= 2720) return CardBrand.Mastercard;
   }
   return null;
 }
