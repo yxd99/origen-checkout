@@ -13,10 +13,6 @@ const originList = z
   )
   .pipe(z.array(z.url()).min(1));
 
-/**
- * Allowlist of the variables the API reads. Anything not declared here is ignored,
- * and a missing or malformed required variable stops the process at startup.
- */
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
