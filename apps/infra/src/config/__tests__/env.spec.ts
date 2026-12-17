@@ -4,10 +4,11 @@ import { rawConfig } from '../../../test/config';
 import { buildEnv, loadConfig } from '../env';
 
 describe('loadConfig', () => {
-  it('accepts a complete configuration and defaults the parameter path', () => {
+  it('accepts a complete configuration and applies the defaults', () => {
     expect(loadConfig(rawConfig)).toMatchObject({
       AVAILABILITY_ZONES: ['us-east-1a', 'us-east-1b'],
       PARAMETER_PATH: '/payments/production',
+      MONTHLY_BUDGET_USD: 10,
     });
   });
 
@@ -17,6 +18,8 @@ describe('loadConfig', () => {
     ['GATEWAY_BASE_URL', 'http://gateway.test/v1'],
     ['WEB_DOMAIN', 'https://shop.example.com'],
     ['MACHINE_IMAGE_ID', undefined],
+    ['BUDGET_ALERT_EMAIL', 'not-an-email'],
+    ['MONTHLY_BUDGET_USD', '0'],
   ])('rejects an invalid %s', (name, value) => {
     expect(() => loadConfig({ ...rawConfig, [name]: value })).toThrow(name);
   });

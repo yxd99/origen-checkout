@@ -18,6 +18,8 @@ const envSchema = z.object({
     .string()
     .regex(/^(?:\/[\w.-]+)+$/)
     .default('/payments/production'),
+  BUDGET_ALERT_EMAIL: z.email(),
+  MONTHLY_BUDGET_USD: z.coerce.number().positive().default(10),
 });
 
 export type InfraConfig = Readonly<z.infer<typeof envSchema>>;
