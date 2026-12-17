@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isFinalTransactionStatus, TRANSACTION_STATUSES } from './transaction-status';
+import { isFinalTransactionStatus, TRANSACTION_STATUSES } from '../transaction-status';
 
 describe('isFinalTransactionStatus', () => {
   it('treats only PENDING as non final', () => {

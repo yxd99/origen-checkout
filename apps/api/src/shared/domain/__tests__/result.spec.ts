@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { AsyncResult, err, ok } from './result.js';
+import { AsyncResult, err, ok } from '../result.js';
 
 describe('Result', () => {
   it('maps the value of an ok result', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { detectCardBrand, isValidLuhn, maskCardNumber, sanitizeCardNumber } from './card-number';
+import { detectCardBrand, isValidLuhn, maskCardNumber, sanitizeCardNumber } from '../card-number';
 
 describe('sanitizeCardNumber', () => {
   it('removes spaces and dashes', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { EnvValidationError, loadEnv } from './env.js';
+import { EnvValidationError, loadEnv } from '../env.js';
 
 const required = {
   CORS_ORIGINS: 'http://localhost:5173',

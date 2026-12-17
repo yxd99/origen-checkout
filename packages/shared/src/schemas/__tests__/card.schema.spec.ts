@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { cardFormSchema } from './card.schema';
+import { cardFormSchema } from '../card.schema';
 
 const validCard = {
   number: '4242 4242 4242 4242',

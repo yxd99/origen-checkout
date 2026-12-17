@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { createTransactionSchema } from './checkout.schema';
-import { customerSchema } from './customer.schema';
-import { deliverySchema } from './delivery.schema';
+import { createTransactionSchema } from '../checkout.schema';
+import { customerSchema } from '../customer.schema';
+import { deliverySchema } from '../delivery.schema';
 
 const customer = {
   fullName: 'Yesid Hernandez',
@@ -11,8 +11,8 @@ const customer = {
 };
 const delivery = {
   addressLine1: 'Calle 10 # 20-30',
-  city: 'Medellin',
-  region: 'Antioquia',
+  city: 'Armenia',
+  region: 'Quindío',
   phoneNumber: '3001234567',
 };
 

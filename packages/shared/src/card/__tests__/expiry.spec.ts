@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isCardExpired, parseExpiry } from './expiry';
+import { isCardExpired, parseExpiry } from '../expiry';
 
 describe('parseExpiry', () => {
   it('parses MM/YY into month and full year', () => {
