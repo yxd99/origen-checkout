@@ -130,6 +130,16 @@ describe('formatting while typing', () => {
     expect(formatExpiry('08')).toBe('08');
     expect(formatExpiry('08/3')).toBe('08/3');
   });
+
+  it('only lets the month start with 0 or 1', () => {
+    expect(formatExpiry('4')).toBe('04');
+    expect(formatExpiry('429')).toBe('04/29');
+    expect(formatExpiry('1')).toBe('1');
+    expect(formatExpiry('13')).toBe('1');
+    expect(formatExpiry('00')).toBe('0');
+    expect(formatExpiry('12')).toBe('12');
+    expect(formatExpiry('10/30')).toBe('10/30');
+  });
 });
 
 describe('mapping the form', () => {
