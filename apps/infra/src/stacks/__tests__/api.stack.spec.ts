@@ -10,7 +10,11 @@ describe('ApiStack', () => {
   let template: Template;
 
   beforeAll(() => {
-    const config = loadConfig(rawConfig);
+    const config = loadConfig({
+      ...rawConfig,
+      API_SENTRY_DSN: 'https://public@errors.example.com/1',
+      SENTRY_RELEASE: 'abc1234',
+    });
     const stack = new ApiStack(new App({ outdir: 'cdk.out/test' }), 'Api', {
       config,
       env: { region: 'us-east-1' },
@@ -116,6 +120,8 @@ describe('ApiStack', () => {
       Parameters: {
         commands: Match.arrayWith([
           "export WEB_ORIGIN='https://shop.example.com'",
+          "export SENTRY_DSN='https://public@errors.example.com/1'",
+          "export SENTRY_RELEASE='abc1234'",
           'set -euo pipefail',
         ]),
       },

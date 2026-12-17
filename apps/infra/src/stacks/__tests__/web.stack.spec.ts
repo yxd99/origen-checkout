@@ -8,7 +8,7 @@ import { Source } from 'aws-cdk-lib/aws-s3-deployment';
 
 import { rawConfig } from '../../../test/config';
 import { loadConfig } from '../../config/env';
-import { WebStack } from '../web.stack';
+import { contentSecurityPolicy, WebStack } from '../web.stack';
 
 describe('WebStack', () => {
   let template: Template;
@@ -46,6 +46,17 @@ describe('WebStack', () => {
         },
       },
     });
+  });
+
+  it('lets the page reach the monitoring service only when it is configured', () => {
+    const config = loadConfig({
+      ...rawConfig,
+      WEB_SENTRY_DSN: 'https://public@errors.example.com/1',
+    });
+
+    expect(contentSecurityPolicy(config)).toContain(
+      'connect-src https://api.example.com https://gateway.test https://errors.example.com;',
+    );
   });
 
   it('caches only the hashed files', () => {

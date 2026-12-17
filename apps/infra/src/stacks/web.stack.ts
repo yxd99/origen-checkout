@@ -32,6 +32,16 @@ interface WebStackProps extends StackProps {
   site: ISource;
 }
 
+const allowedConnections = ({
+  API_DOMAIN,
+  GATEWAY_BASE_URL,
+  WEB_SENTRY_DSN,
+}: InfraConfig): string[] => [
+  `https://${API_DOMAIN}`,
+  new URL(GATEWAY_BASE_URL).origin,
+  ...(WEB_SENTRY_DSN ? [`https://${new URL(WEB_SENTRY_DSN).host}`] : []),
+];
+
 export const contentSecurityPolicy = (config: InfraConfig): string =>
   [
     "default-src 'none'",
@@ -39,7 +49,7 @@ export const contentSecurityPolicy = (config: InfraConfig): string =>
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self' data:",
-    `connect-src https://${config.API_DOMAIN} ${new URL(config.GATEWAY_BASE_URL).origin}`,
+    `connect-src ${allowedConnections(config).join(' ')}`,
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",

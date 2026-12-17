@@ -13,11 +13,12 @@ const env = { region: 'us-east-1' };
 
 new DeliveryStack(app, 'PaymentsDelivery', { config, env });
 new BudgetStack(app, 'PaymentsBudget', { config, env });
-new ApiStack(app, 'PaymentsApi', { config, env });
-new WebStack(app, 'PaymentsWeb', {
+const api = new ApiStack(app, 'PaymentsApi', { config, env });
+const web = new WebStack(app, 'PaymentsWeb', {
   config,
   env,
-  site: webBuild(`https://${config.API_DOMAIN}/api`),
+  site: webBuild(config),
 });
+web.addDependency(api);
 
 Tags.of(app).add('project', 'payments');
