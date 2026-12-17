@@ -53,7 +53,11 @@ const fees = {
     {
       provide: GetCheckoutConfigUseCase,
       useFactory: (gateway: PaymentGateway) =>
-        new GetCheckoutConfigUseCase(gateway, { ...fees, publicKey: env.GATEWAY_PUBLIC_KEY }),
+        new GetCheckoutConfigUseCase(gateway, {
+          ...fees,
+          publicKey: env.GATEWAY_PUBLIC_KEY,
+          gatewayBaseUrl: env.GATEWAY_BASE_URL,
+        }),
       inject: [PAYMENT_GATEWAY],
     },
     {

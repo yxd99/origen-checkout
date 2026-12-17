@@ -4,6 +4,7 @@ import type { CheckoutFees } from './create-transaction.use-case';
 
 export interface CheckoutSettings extends CheckoutFees {
   publicKey: string;
+  gatewayBaseUrl: string;
 }
 
 export interface CheckoutConfig extends CheckoutSettings {

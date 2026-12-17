@@ -3,17 +3,22 @@ import { describe, expect, it } from '@jest/globals';
 import { checkoutFees, FakeGateway } from '../../../../test/doubles/checkout';
 import { GetCheckoutConfigUseCase } from '../get-checkout-config.use-case';
 
-const fees = checkoutFees;
+const settings = {
+  ...checkoutFees,
+  publicKey: 'pub_test',
+  gatewayBaseUrl: 'https://sandbox.gateway.test/v1',
+};
 
 describe('GetCheckoutConfigUseCase', () => {
   const gateway = new FakeGateway();
-  it('combines the fees, the public key and the acceptance documents', async () => {
-    const useCase = new GetCheckoutConfigUseCase(gateway, { ...fees, publicKey: 'pub_test' });
+  it('combines the fees, the tokenization settings and the acceptance documents', async () => {
+    const useCase = new GetCheckoutConfigUseCase(gateway, settings);
 
     const result = await useCase.execute();
 
     expect(result.isOk() && result.value).toEqual({
       publicKey: 'pub_test',
+      gatewayBaseUrl: 'https://sandbox.gateway.test/v1',
       baseFeeInCents: 200_000,
       deliveryFeeInCents: 1_000_000,
       acceptanceToken: 'acc',
@@ -25,7 +30,7 @@ describe('GetCheckoutConfigUseCase', () => {
 
   it('propagates gateway failures', async () => {
     gateway.acceptanceReply = () => FakeGateway.failure('PAYMENT_GATEWAY_UNAVAILABLE') as never;
-    const useCase = new GetCheckoutConfigUseCase(gateway, { ...fees, publicKey: 'pub_test' });
+    const useCase = new GetCheckoutConfigUseCase(gateway, settings);
 
     const result = await useCase.execute();
 

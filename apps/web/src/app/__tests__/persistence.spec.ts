@@ -5,6 +5,7 @@ import { CHECKOUT_STORAGE_KEY, loadCheckout, persistCheckout } from '../persiste
 import { makeStore } from '../store';
 
 const item = { productId: 'p-1', variantId: 'v-1', quantity: 2 };
+const saved = { item, contact: null, transactionId: 't-1', paymentAttemptKey: 'key-1' };
 
 const memoryStorage = (initial: Record<string, string> = {}) => {
   const data = new Map(Object.entries(initial));
@@ -18,9 +19,9 @@ const memoryStorage = (initial: Record<string, string> = {}) => {
 
 describe('checkout persistence', () => {
   it('restores the saved checkout', () => {
-    const storage = memoryStorage({ [CHECKOUT_STORAGE_KEY]: JSON.stringify({ item }) });
+    const storage = memoryStorage({ [CHECKOUT_STORAGE_KEY]: JSON.stringify(saved) });
 
-    expect(loadCheckout(storage)).toEqual({ item });
+    expect(loadCheckout(storage)).toEqual(saved);
   });
 
   it('ignores missing, corrupt or outdated data', () => {
@@ -40,7 +41,12 @@ describe('checkout persistence', () => {
 
     store.dispatch(itemSelected(item));
 
-    expect(JSON.parse(storage.data.get(CHECKOUT_STORAGE_KEY)!)).toEqual({ item });
+    expect(JSON.parse(storage.data.get(CHECKOUT_STORAGE_KEY)!)).toEqual({
+      item,
+      contact: null,
+      transactionId: null,
+      paymentAttemptKey: null,
+    });
   });
 
   it('keeps working when the browser refuses to store data', () => {
@@ -53,5 +59,18 @@ describe('checkout persistence', () => {
     });
 
     expect(() => store.dispatch(itemSelected(item))).not.toThrow();
+  });
+
+  it('loads a checkout saved before payment attempts were remembered', () => {
+    const storage = memoryStorage({
+      [CHECKOUT_STORAGE_KEY]: JSON.stringify({ item, contact: null, transactionId: null }),
+    });
+
+    expect(loadCheckout(storage)).toEqual({
+      item,
+      contact: null,
+      transactionId: null,
+      paymentAttemptKey: null,
+    });
   });
 });

@@ -16,6 +16,8 @@ export function isTransactionStatus(value: string): value is TransactionStatus {
   return (TRANSACTION_STATUSES as readonly string[]).includes(value);
 }
 
-export function isFinalTransactionStatus(status: TransactionStatus): status is FinalTransactionStatus {
+export function isFinalTransactionStatus(
+  status: TransactionStatus,
+): status is FinalTransactionStatus {
   return status !== TransactionStatus.Pending;
 }
