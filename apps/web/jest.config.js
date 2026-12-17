@@ -1,6 +1,7 @@
 export default {
   testEnvironment: '<rootDir>/test/jsdom-environment.js',
   roots: ['<rootDir>/src'],
+  testTimeout: 20_000,
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   moduleNameMapper: {

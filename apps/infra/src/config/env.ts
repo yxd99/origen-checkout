@@ -18,6 +18,7 @@ const envSchema = z.object({
     .string()
     .regex(/^(?:\/[\w.-]+)+$/)
     .default('/payments/production'),
+  DEPLOY_REPOSITORY: z.string().regex(/^[\w.-]+@\d+\/[\w.-]+@\d+$/),
   BUDGET_ALERT_EMAIL: z.email(),
   MONTHLY_BUDGET_USD: z.coerce.number().positive().default(10),
 });
