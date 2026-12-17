@@ -7,6 +7,7 @@ import { ProductsModule } from '../products/products.module.js';
 import { CreateTransactionUseCase } from './application/create-transaction.use-case.js';
 import { GetCheckoutConfigUseCase } from './application/get-checkout-config.use-case.js';
 import { GetTransactionUseCase } from './application/get-transaction.use-case.js';
+import { PaymentSettlement } from './application/payment-settlement.js';
 import type { PaymentGateway } from './domain/payment-gateway.js';
 import { PAYMENT_GATEWAY } from './domain/payment-gateway.js';
 import type { TransactionRepository } from './domain/transaction.repository.js';
@@ -37,6 +38,11 @@ const fees = {
         }),
     },
     {
+      provide: PaymentSettlement,
+      useFactory: (transactions: TransactionRepository) => new PaymentSettlement(transactions),
+      inject: [TRANSACTION_REPOSITORY],
+    },
+    {
       provide: GetCheckoutConfigUseCase,
       useFactory: (gateway: PaymentGateway) =>
         new GetCheckoutConfigUseCase(gateway, { ...fees, publicKey: env.GATEWAY_PUBLIC_KEY }),
@@ -53,9 +59,12 @@ const fees = {
     },
     {
       provide: GetTransactionUseCase,
-      useFactory: (transactions: TransactionRepository, gateway: PaymentGateway) =>
-        new GetTransactionUseCase(transactions, gateway),
-      inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY],
+      useFactory: (
+        transactions: TransactionRepository,
+        gateway: PaymentGateway,
+        settlement: PaymentSettlement,
+      ) => new GetTransactionUseCase(transactions, gateway, settlement),
+      inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY, PaymentSettlement],
     },
   ],
 })

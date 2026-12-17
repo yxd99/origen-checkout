@@ -46,7 +46,7 @@ export class InMemoryProducts implements ProductRepository {
 
 export class InMemoryTransactions implements TransactionRepository {
   readonly items = new Map<string, Transaction>();
-  readonly failing = new Set<'attachGatewayPayment' | 'finalize'>();
+  readonly failing = new Set<'attachGatewayPayment' | 'finalize' | 'findStalePending'>();
   private readonly keys = new Map<string, string>();
   private sequence = 0;
 
@@ -86,6 +86,23 @@ export class InMemoryTransactions implements TransactionRepository {
 
   findById(id: string) {
     return AsyncResult.from(ok(this.items.get(id) ?? null));
+  }
+
+  findByReference(reference: string) {
+    const found = [...this.items.values()].find((item) => item.reference === reference);
+    return AsyncResult.from(ok(found ?? null));
+  }
+
+  findStalePending(createdBefore: Date, limit: number) {
+    if (this.failing.has('findStalePending')) {
+      return AsyncResult.from(
+        err<Transaction[], ReturnType<typeof persistenceError>>(persistenceError()),
+      );
+    }
+    const stale = [...this.items.values()]
+      .filter((item) => item.status === 'PENDING' && item.createdAt < createdBefore)
+      .slice(0, limit);
+    return AsyncResult.from(ok(stale));
   }
 
   findByIdempotencyKey(key: string) {

@@ -38,7 +38,12 @@ export interface TransactionRepository {
     draft: PendingTransactionDraft,
   ): AsyncResult<Transaction, InsufficientStockError | IdempotencyConflictError | PersistenceError>;
   findById(id: string): AsyncResult<Transaction | null, PersistenceError>;
+  findByReference(reference: string): AsyncResult<Transaction | null, PersistenceError>;
   findByIdempotencyKey(key: string): AsyncResult<Transaction | null, PersistenceError>;
+  findStalePending(
+    createdBefore: Date,
+    limit: number,
+  ): AsyncResult<Transaction[], PersistenceError>;
   attachGatewayPayment(
     id: string,
     attachment: GatewayAttachment,

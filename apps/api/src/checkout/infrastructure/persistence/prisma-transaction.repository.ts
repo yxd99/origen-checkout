@@ -105,6 +105,28 @@ export class PrismaTransactionRepository implements TransactionRepository {
     ).map((row) => (row ? toTransaction(row) : null));
   }
 
+  findByReference(reference: string): AsyncResult<Transaction | null, PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.findUnique({ where: { reference }, include: withDelivery }),
+      this.onError,
+    ).map((row) => (row ? toTransaction(row) : null));
+  }
+
+  findStalePending(
+    createdBefore: Date,
+    limit: number,
+  ): AsyncResult<Transaction[], PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.findMany({
+        where: { status: 'PENDING', createdAt: { lt: createdBefore } },
+        orderBy: { createdAt: 'asc' },
+        take: limit,
+        include: withDelivery,
+      }),
+      this.onError,
+    ).map((rows) => rows.map(toTransaction));
+  }
+
   findByIdempotencyKey(key: string): AsyncResult<Transaction | null, PersistenceError> {
     return AsyncResult.fromPromise(
       this.prisma.transaction.findUnique({ where: { idempotencyKey: key }, include: withDelivery }),

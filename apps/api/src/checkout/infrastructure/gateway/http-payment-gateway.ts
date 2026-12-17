@@ -1,8 +1,6 @@
 import { createHash } from 'node:crypto';
 
 import { Logger } from '@nestjs/common';
-import type { TransactionStatus } from '@repo/shared';
-import { TRANSACTION_STATUSES } from '@repo/shared';
 
 import { AsyncResult, err, ok } from '../../../shared/domain/result.js';
 import type {
@@ -12,6 +10,8 @@ import type {
   PaymentGateway,
   PaymentGatewayError,
 } from '../../domain/payment-gateway.js';
+import type { GatewayTransactionData } from './gateway-transaction.js';
+import { toGatewayPayment } from './gateway-transaction.js';
 
 export interface GatewayConfig {
   baseUrl: string;
@@ -31,12 +31,7 @@ interface MerchantResponse {
 }
 
 interface TransactionResponse {
-  data: {
-    id: string;
-    status: string;
-    status_message?: string | null;
-    payment_method?: { extra?: { brand?: string; last_four?: string } };
-  };
+  data: GatewayTransactionData;
 }
 
 interface TransactionListResponse {
@@ -128,12 +123,12 @@ export class HttpPaymentGateway implements PaymentGateway {
     return this.request<TransactionResponse>('/transactions', {
       method: 'POST',
       body: JSON.stringify(body),
-    }).andThen(toGatewayPayment);
+    }).andThen(toPaymentResult);
   }
 
   getPayment(id: string): AsyncResult<GatewayPayment, PaymentGatewayError> {
     return this.request<TransactionResponse>(`/transactions/${encodeURIComponent(id)}`).andThen(
-      toGatewayPayment,
+      toPaymentResult,
     );
   }
 
@@ -147,7 +142,7 @@ export class HttpPaymentGateway implements PaymentGateway {
         return err<GatewayPayment | null, PaymentGatewayError>(unavailable());
       const [first] = data;
       return first
-        ? toGatewayPayment({ data: first })
+        ? toPaymentResult({ data: first })
         : ok<GatewayPayment | null, PaymentGatewayError>(null);
     });
   }
@@ -194,16 +189,8 @@ function errorType(payload: unknown): string {
   return typeof type === 'string' ? type : 'UNKNOWN_ERROR';
 }
 
-function toGatewayPayment({ data }: TransactionResponse) {
-  if (!data?.id) return err<GatewayPayment, PaymentGatewayError>(unavailable());
-  const status = (TRANSACTION_STATUSES as readonly string[]).includes(data.status)
-    ? (data.status as TransactionStatus)
-    : 'PENDING';
-  return ok<GatewayPayment, PaymentGatewayError>({
-    id: data.id,
-    status,
-    statusMessage: data.status_message ?? null,
-    cardBrand: data.payment_method?.extra?.brand ?? null,
-    cardLastFour: data.payment_method?.extra?.last_four ?? null,
-  });
+function toPaymentResult({ data }: TransactionResponse) {
+  return data?.id
+    ? ok<GatewayPayment, PaymentGatewayError>(toGatewayPayment(data))
+    : err<GatewayPayment, PaymentGatewayError>(unavailable());
 }

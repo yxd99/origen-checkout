@@ -66,6 +66,7 @@ function fakeClient(options: { reserved?: number; settled?: number; stored?: obj
       updateMany: jest.fn(async () => ({ count: options.settled ?? 1 })) as AsyncFn,
       findUniqueOrThrow: jest.fn(async () => options.stored ?? row()) as AsyncFn,
       findUnique: jest.fn(async () => row()) as AsyncFn,
+      findMany: jest.fn(async () => [row()]) as AsyncFn,
       update: jest.fn(async () => row({ gatewayTransactionId: 'gw-1' })) as AsyncFn,
     },
     delivery: { update: jest.fn(async () => ({})) as AsyncFn },
@@ -231,5 +232,26 @@ describe('PrismaTransactionRepository', () => {
 
     expect(found.isOk() && found.value?.deliveryStatus).toBe('PENDING');
     expect(created.isErr() && created.error.code).toBe('PERSISTENCE_ERROR');
+  });
+
+  it('finds transactions by reference and lists the oldest stale PENDING ones first', async () => {
+    const { tx, repository } = fakeClient();
+    const createdBefore = new Date('2026-12-16T12:01:00Z');
+
+    const byReference = await repository.findByReference('ORD-TEST');
+    const stale = await repository.findStalePending(createdBefore, 50);
+
+    expect(tx.transaction.findUnique).toHaveBeenLastCalledWith({
+      where: { reference: 'ORD-TEST' },
+      include: { delivery: true },
+    });
+    expect(tx.transaction.findMany).toHaveBeenCalledWith({
+      where: { status: 'PENDING', createdAt: { lt: createdBefore } },
+      orderBy: { createdAt: 'asc' },
+      take: 50,
+      include: { delivery: true },
+    });
+    expect(byReference.isOk() && byReference.value?.id).toBe(transactionId);
+    expect(stale.isOk() && stale.value.map((item) => item.id)).toEqual([transactionId]);
   });
 });

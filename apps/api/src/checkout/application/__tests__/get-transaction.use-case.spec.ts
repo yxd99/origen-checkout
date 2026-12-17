@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { checkoutRequest, checkoutWorld, FakeGateway } from '../../../../test/doubles/checkout.js';
 import { GetTransactionUseCase } from '../get-transaction.use-case.js';
+import { PaymentSettlement } from '../payment-settlement.js';
 
 describe('GetTransactionUseCase', () => {
   let world: ReturnType<typeof checkoutWorld>;
@@ -11,7 +12,11 @@ describe('GetTransactionUseCase', () => {
   beforeEach(() => {
     world = checkoutWorld();
     now = new Date('2026-12-16T12:01:00Z');
-    getTransaction = new GetTransactionUseCase(world.transactions, world.gateway, () => now);
+    getTransaction = new GetTransactionUseCase(
+      world.transactions,
+      world.gateway,
+      new PaymentSettlement(world.transactions, () => now),
+    );
   });
   it('syncs a PENDING transaction with the gateway and applies its final status', async () => {
     const created = await world.createTransaction.execute(checkoutRequest);
