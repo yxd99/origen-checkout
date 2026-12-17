@@ -111,6 +111,10 @@ export class InMemoryTransactions implements TransactionRepository {
   }
 
   attachGatewayPayment(id: string, attachment: GatewayAttachment) {
+    const current = this.items.get(id);
+    if (current && (current.status !== 'PENDING' || current.gatewayTransactionId)) {
+      return this.update(id, {});
+    }
     if (this.failing.has('attachGatewayPayment')) {
       return AsyncResult.from(
         err<Transaction, ReturnType<typeof persistenceError>>(persistenceError()),
@@ -165,9 +169,22 @@ export class FakeGateway implements PaymentGateway {
       }),
     );
 
-  static payment(status: GatewayPayment['status']): GatewayReply {
+  static payment(
+    status: GatewayPayment['status'],
+    overrides: Partial<GatewayPayment> = {},
+  ): GatewayReply {
     return AsyncResult.from(
-      ok({ id: 'gw-1', status, statusMessage: null, cardBrand: 'VISA', cardLastFour: '4242' }),
+      ok({
+        id: 'gw-1',
+        reference: 'ORD-TEST',
+        amountInCents: 10_800_000,
+        currency: 'COP',
+        status,
+        statusMessage: null,
+        cardBrand: 'VISA',
+        cardLastFour: '4242',
+        ...overrides,
+      }),
     );
   }
 

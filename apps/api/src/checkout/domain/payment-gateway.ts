@@ -37,17 +37,13 @@ export interface CardPaymentRequest {
 
 export interface GatewayPayment {
   id: string;
+  reference: string | null;
+  amountInCents: number | null;
+  currency: string | null;
   status: TransactionStatus;
   statusMessage: string | null;
   cardBrand: string | null;
   cardLastFour: string | null;
-}
-
-export interface PaymentUpdate {
-  reference: string;
-  amountInCents: number;
-  currency: string;
-  payment: GatewayPayment;
 }
 
 export type PaymentGatewayError =

@@ -38,22 +38,27 @@ function signedEvent(overrides: Record<string, unknown> = {}) {
 }
 
 describe('verifyGatewayEvent', () => {
-  it('accepts a correctly signed transaction update and maps it to a payment update', () => {
+  it('accepts a correctly signed transaction update and returns the gateway payment id', () => {
     expect(verifyGatewayEvent(signedEvent(), secret)).toEqual({
       valid: true,
-      update: {
-        reference: 'ORD-TEST',
-        amountInCents: 6_000_000,
-        currency: 'COP',
-        payment: {
-          id: '1234-1610641025-49201',
-          status: 'APPROVED',
-          statusMessage: null,
-          cardBrand: 'VISA',
-          cardLastFour: '4242',
-        },
-      },
+      gatewayTransactionId: '1234-1610641025-49201',
     });
+  });
+
+  it('rejects transaction updates whose signature does not cover id, status and amount', () => {
+    const event = signedEvent();
+    const { id, status } = event.data.transaction;
+    const timestamp = event.timestamp;
+    const checksum = createHash('sha256')
+      .update(`${id}${status}${timestamp}${secret}`)
+      .digest('hex');
+
+    const partial = {
+      ...event,
+      signature: { properties: ['transaction.id', 'transaction.status'], checksum },
+    };
+
+    expect(verifyGatewayEvent(partial, secret)).toEqual({ valid: false });
   });
 
   it('rejects events whose values were tampered with', () => {
@@ -77,19 +82,18 @@ describe('verifyGatewayEvent', () => {
   it('acknowledges signed events that are not transaction updates without an update', () => {
     const event = signedEvent({ event: 'nequi_token.updated' });
 
-    expect(verifyGatewayEvent(event, secret)).toEqual({ valid: true, update: null });
+    expect(verifyGatewayEvent(event, secret)).toEqual({ valid: true, gatewayTransactionId: null });
   });
 
-  it('rejects signatures over missing nested values and transactions without a reference', () => {
+  it('rejects signatures over missing or inherited properties', () => {
     const nested = signedEvent({
       signature: { properties: ['transaction.id.deep'], checksum: 'a'.repeat(64) },
     });
-    const withoutReference = signedEvent();
-    const { reference: _reference, ...transaction } = withoutReference.data.transaction;
+    const inherited = signedEvent({
+      signature: { properties: ['transaction.constructor.name'], checksum: 'a'.repeat(64) },
+    });
 
     expect(verifyGatewayEvent(nested, secret)).toEqual({ valid: false });
-    expect(verifyGatewayEvent({ ...withoutReference, data: { transaction } }, secret)).toEqual({
-      valid: false,
-    });
+    expect(verifyGatewayEvent(inherited, secret)).toEqual({ valid: false });
   });
 });

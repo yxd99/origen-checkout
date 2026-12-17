@@ -187,6 +187,7 @@ describe('PrismaTransactionRepository', () => {
   it('finds transactions by id and idempotency key and stores the gateway payment', async () => {
     const { tx, repository } = fakeClient();
     tx.transaction.findUnique.mockResolvedValueOnce(null);
+    tx.transaction.findUniqueOrThrow.mockResolvedValueOnce(row({ gatewayTransactionId: 'gw-1' }));
 
     const missing = await repository.findById(transactionId);
     const byKey = await repository.findByIdempotencyKey('key-1');
@@ -197,6 +198,10 @@ describe('PrismaTransactionRepository', () => {
     });
 
     expect(missing.isOk() && missing.value).toBeNull();
+    expect(tx.transaction.updateMany).toHaveBeenCalledWith({
+      where: { id: transactionId, status: 'PENDING', gatewayTransactionId: null },
+      data: { gatewayTransactionId: 'gw-1', cardBrand: 'VISA', cardLastFour: '4242' },
+    });
     expect(tx.transaction.findUnique).toHaveBeenLastCalledWith({
       where: { idempotencyKey: 'key-1' },
       include: { delivery: true },

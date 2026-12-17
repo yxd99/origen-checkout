@@ -34,6 +34,10 @@ export class ReconciliationScheduler implements OnApplicationBootstrap, OnModule
         },
         err: (error) => this.logger.error(`Reconciliation failed: ${error.message}`),
       });
+    } catch (cause) {
+      this.logger.error(
+        `Reconciliation crashed: ${cause instanceof Error ? cause.message : String(cause)}`,
+      );
     } finally {
       this.running = false;
     }

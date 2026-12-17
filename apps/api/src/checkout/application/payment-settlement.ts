@@ -1,3 +1,5 @@
+import { TransactionStatus } from '@repo/shared';
+
 import type { PersistenceError } from '../../shared/domain/domain-error.js';
 import { AsyncResult, ok } from '../../shared/domain/result.js';
 import type { GatewayPayment } from '../domain/payment-gateway.js';
@@ -16,12 +18,20 @@ export class PaymentSettlement {
     transaction: Transaction,
     payment: GatewayPayment | null,
   ): AsyncResult<Transaction, PersistenceError> {
-    if (transaction.status !== 'PENDING') return AsyncResult.from(ok(transaction));
+    if (transaction.status !== TransactionStatus.Pending) return AsyncResult.from(ok(transaction));
+
+    if (
+      payment &&
+      transaction.gatewayTransactionId &&
+      transaction.gatewayTransactionId !== payment.id
+    ) {
+      return AsyncResult.from(ok(transaction));
+    }
 
     if (!payment) {
       return this.isOrphan(transaction)
         ? this.transactions.finalize(transaction.id, {
-            status: 'ERROR',
+            status: TransactionStatus.Error,
             statusMessage: 'The payment was never received by the gateway',
           })
         : AsyncResult.from(ok(transaction));
@@ -36,7 +46,7 @@ export class PaymentSettlement {
         });
 
     return attached.andThen((current) =>
-      payment.status === 'PENDING'
+      payment.status === TransactionStatus.Pending
         ? ok<Transaction, PersistenceError>(current)
         : this.transactions.finalize(current.id, {
             status: payment.status,

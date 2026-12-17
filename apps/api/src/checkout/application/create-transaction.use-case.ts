@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import type { CreateTransactionRequest } from '@repo/shared';
-import { calculateCheckoutTotal } from '@repo/shared';
+import { calculateCheckoutTotal, TransactionStatus } from '@repo/shared';
 
 import type { Product } from '../../products/domain/product.js';
 import type { ProductNotFoundError } from '../../products/domain/product.errors.js';
@@ -113,7 +113,7 @@ export class CreateTransactionUseCase {
           return ok<Transaction, PersistenceError>(transaction);
         }
         return this.transactions.finalize(transaction.id, {
-          status: 'ERROR',
+          status: TransactionStatus.Error,
           statusMessage: error.message,
         });
       });
@@ -127,7 +127,7 @@ export class CreateTransactionUseCase {
         cardLastFour: payment.cardLastFour,
       })
       .andThen((transaction) =>
-        payment.status === 'PENDING'
+        payment.status === TransactionStatus.Pending
           ? ok<Transaction, PersistenceError>(transaction)
           : this.transactions.finalize(id, {
               status: payment.status,

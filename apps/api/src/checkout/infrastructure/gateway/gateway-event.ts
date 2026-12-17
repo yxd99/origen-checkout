@@ -2,13 +2,16 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { z } from 'zod';
 
-import type { PaymentUpdate } from '../../domain/payment-gateway.js';
-import { toGatewayPayment } from './gateway-transaction.js';
-
 export type GatewayEventVerification =
-  { valid: false } | { valid: true; update: PaymentUpdate | null };
+  { valid: false } | { valid: true; gatewayTransactionId: string | null };
 
 const TRANSACTION_UPDATED = 'transaction.updated';
+
+export const REQUIRED_SIGNED_PROPERTIES = [
+  'transaction.id',
+  'transaction.status',
+  'transaction.amount_in_cents',
+] as const;
 
 const eventSchema = z.object({
   event: z.string(),
@@ -20,28 +23,12 @@ const eventSchema = z.object({
   timestamp: z.number().int(),
 });
 
-const transactionSchema = z.object({
-  id: z.string().min(1),
-  status: z.string(),
-  status_message: z.string().nullish(),
-  reference: z.string().min(1),
-  amount_in_cents: z.number().int(),
-  currency: z.string().length(3),
-  payment_method: z
-    .object({
-      extra: z
-        .object({ brand: z.string().optional(), last_four: z.string().optional() })
-        .optional(),
-    })
-    .optional(),
-});
-
 function valueAt(data: Record<string, unknown>, path: string): string | null {
   const value = path
     .split('.')
     .reduce<unknown>(
       (node, key) =>
-        node !== null && typeof node === 'object'
+        node !== null && typeof node === 'object' && Object.hasOwn(node, key)
           ? (node as Record<string, unknown>)[key]
           : undefined,
       data,
@@ -68,18 +55,12 @@ export function verifyGatewayEvent(body: unknown, secret: string): GatewayEventV
     .digest('hex');
   if (!sameChecksum(expected, signature.checksum)) return { valid: false };
 
-  if (event !== TRANSACTION_UPDATED) return { valid: true, update: null };
+  if (event !== TRANSACTION_UPDATED) return { valid: true, gatewayTransactionId: null };
 
-  const transaction = transactionSchema.safeParse(data['transaction']);
-  if (!transaction.success) return { valid: false };
+  const coversRequired = REQUIRED_SIGNED_PROPERTIES.every((property) =>
+    signature.properties.includes(property),
+  );
+  if (!coversRequired) return { valid: false };
 
-  return {
-    valid: true,
-    update: {
-      reference: transaction.data.reference,
-      amountInCents: transaction.data.amount_in_cents,
-      currency: transaction.data.currency,
-      payment: toGatewayPayment(transaction.data),
-    },
-  };
+  return { valid: true, gatewayTransactionId: valueAt(data, 'transaction.id') };
 }

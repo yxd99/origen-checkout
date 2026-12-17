@@ -1,8 +1,14 @@
 import type { TransactionStatus } from '@repo/shared';
 
-export type DeliveryStatus = 'PENDING' | 'ASSIGNED' | 'CANCELLED';
+export const DeliveryStatus = {
+  Pending: 'PENDING',
+  Assigned: 'ASSIGNED',
+  Cancelled: 'CANCELLED',
+} as const;
 
-export type FinalTransactionStatus = Exclude<TransactionStatus, 'PENDING'>;
+export type DeliveryStatus = (typeof DeliveryStatus)[keyof typeof DeliveryStatus];
+
+export const DELIVERY_STATUSES = Object.values(DeliveryStatus);
 
 export interface Transaction {
   id: string;

@@ -1,5 +1,4 @@
-import type { TransactionStatus } from '@repo/shared';
-import { TRANSACTION_STATUSES } from '@repo/shared';
+import { isTransactionStatus, TransactionStatus } from '@repo/shared';
 
 import type { GatewayPayment } from '../../domain/payment-gateway.js';
 
@@ -13,13 +12,13 @@ export interface GatewayTransactionData {
   payment_method?: { extra?: { brand?: string; last_four?: string } };
 }
 
-const isTransactionStatus = (status: string): status is TransactionStatus =>
-  (TRANSACTION_STATUSES as readonly string[]).includes(status);
-
 export function toGatewayPayment(data: GatewayTransactionData): GatewayPayment {
   return {
     id: data.id,
-    status: isTransactionStatus(data.status) ? data.status : 'PENDING',
+    reference: data.reference ?? null,
+    amountInCents: data.amount_in_cents ?? null,
+    currency: data.currency ?? null,
+    status: isTransactionStatus(data.status) ? data.status : TransactionStatus.Pending,
     statusMessage: data.status_message ?? null,
     cardBrand: data.payment_method?.extra?.brand ?? null,
     cardLastFour: data.payment_method?.extra?.last_four ?? null,

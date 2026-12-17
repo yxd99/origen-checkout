@@ -72,4 +72,21 @@ describe('ReconciliationScheduler', () => {
 
     expect(execute).toHaveBeenCalledTimes(2);
   });
+
+  it('survives unexpected exceptions so the process keeps running', async () => {
+    const error = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const execute = jest.fn(() => {
+      throw new Error('mapper exploded');
+    });
+    const scheduler = new ReconciliationScheduler(
+      { execute } as unknown as ReconcilePendingTransactionsUseCase,
+      0,
+    );
+
+    await expect(scheduler.run()).resolves.toBeUndefined();
+    await expect(scheduler.run()).resolves.toBeUndefined();
+
+    expect(error).toHaveBeenCalledWith('Reconciliation crashed: mapper exploded');
+    expect(execute).toHaveBeenCalledTimes(2);
+  });
 });

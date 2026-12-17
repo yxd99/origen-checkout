@@ -97,7 +97,14 @@ describe('Payment webhook (e2e)', () => {
     expect(transactions.items.get(created.id)?.status).toBe('PENDING');
   });
 
-  it('settles the transaction from a signed update', async () => {
+  it('settles the transaction from the payment read back from the gateway', async () => {
+    gateway.getReply = () =>
+      FakeGateway.payment('APPROVED', {
+        id: 'gw-webhook-1',
+        reference: created.reference,
+        amountInCents: created.totalInCents,
+      });
+
     await request(app.getHttpServer())
       .post('/api/webhooks/payments')
       .send(signedEvent(created.reference, created.totalInCents, 'APPROVED'))
@@ -132,11 +139,17 @@ describe('Payment webhook (e2e)', () => {
       .post('/api/transactions')
       .send({ ...checkoutRequest, quantity: 1 })
       .expect(201);
+    gateway.getReply = () =>
+      FakeGateway.payment('APPROVED', {
+        id: 'gw-webhook-2',
+        reference: second.body.reference,
+        amountInCents: second.body.totalInCents,
+      });
     transactions.failing.add('finalize');
 
     await request(app.getHttpServer())
       .post('/api/webhooks/payments')
-      .send(signedEvent(second.body.reference, second.body.totalInCents, 'APPROVED'))
+      .send({ ...signedEvent(second.body.reference, second.body.totalInCents, 'APPROVED') })
       .expect(503);
     transactions.failing.delete('finalize');
   });

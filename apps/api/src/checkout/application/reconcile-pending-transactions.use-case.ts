@@ -1,3 +1,5 @@
+import { TransactionStatus } from '@repo/shared';
+
 import type { PersistenceError } from '../../shared/domain/domain-error.js';
 import type { AsyncResult } from '../../shared/domain/result.js';
 import type { Transaction } from '../domain/transaction.js';
@@ -35,6 +37,6 @@ export class ReconcilePendingTransactionsUseCase {
 
   private async settledNow(transaction: Transaction): Promise<boolean> {
     const result = await this.getTransaction.execute(transaction.id);
-    return result.isOk() && result.value.status !== 'PENDING';
+    return result.isOk() && result.value.status !== TransactionStatus.Pending;
   }
 }

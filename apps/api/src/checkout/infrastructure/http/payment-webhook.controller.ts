@@ -42,13 +42,13 @@ export class PaymentWebhookController {
       });
     }
 
-    const { update } = verification;
-    if (!update) return { received: true };
+    const { gatewayTransactionId } = verification;
+    if (!gatewayTransactionId) return { received: true };
 
-    return this.applyPaymentUpdate.execute(update).match({
+    return this.applyPaymentUpdate.execute(gatewayTransactionId).match({
       ok: (transaction): EventReceipt => {
         if (!transaction)
-          this.logger.warn(`No transaction found for reference ${update.reference}`);
+          this.logger.warn(`No transaction found for gateway payment ${gatewayTransactionId}`);
         return { received: true };
       },
       err: (error): EventReceipt => {

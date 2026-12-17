@@ -1,3 +1,5 @@
+import { TransactionStatus } from '@repo/shared';
+
 import type { PersistenceError } from '../../shared/domain/domain-error.js';
 import { AsyncResult, err, ok } from '../../shared/domain/result.js';
 import type { TransactionNotFoundError } from '../domain/checkout.errors.js';
@@ -26,7 +28,7 @@ export class GetTransactionUseCase {
   }
 
   private sync(transaction: Transaction): AsyncResult<Transaction, PersistenceError> {
-    if (transaction.status !== 'PENDING') return AsyncResult.from(ok(transaction));
+    if (transaction.status !== TransactionStatus.Pending) return AsyncResult.from(ok(transaction));
 
     const lookup = transaction.gatewayTransactionId
       ? this.gateway.getPayment(transaction.gatewayTransactionId)

@@ -109,6 +109,9 @@ describe('HttpPaymentGateway', () => {
     });
     expect(result.isOk() && result.value).toEqual({
       id: gatewayTransaction.id,
+      reference: null,
+      amountInCents: null,
+      currency: null,
       status: 'PENDING',
       statusMessage: null,
       cardBrand: 'VISA',

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { checkoutRequest, checkoutWorld, FakeGateway } from '../../../../test/doubles/checkout.js';
-import type { PaymentUpdate } from '../../domain/payment-gateway.js';
 import { ApplyPaymentUpdateUseCase } from '../apply-payment-update.use-case.js';
 import { PaymentSettlement } from '../payment-settlement.js';
 
@@ -9,19 +8,7 @@ describe('ApplyPaymentUpdateUseCase', () => {
   let world: ReturnType<typeof checkoutWorld>;
   let applyUpdate: ApplyPaymentUpdateUseCase;
 
-  const update = (overrides: Partial<PaymentUpdate> = {}): PaymentUpdate => ({
-    reference: 'ORD-TEST',
-    amountInCents: 10_800_000,
-    currency: 'COP',
-    payment: {
-      id: 'gw-9',
-      status: 'APPROVED',
-      statusMessage: null,
-      cardBrand: 'VISA',
-      cardLastFour: '4242',
-    },
-    ...overrides,
-  });
+  const stored = () => [...world.transactions.items.values()][0];
 
   beforeEach(async () => {
     world = checkoutWorld();
@@ -29,12 +16,15 @@ describe('ApplyPaymentUpdateUseCase', () => {
     await world.createTransaction.execute(checkoutRequest);
     applyUpdate = new ApplyPaymentUpdateUseCase(
       world.transactions,
+      world.gateway,
       new PaymentSettlement(world.transactions, () => new Date('2026-12-16T12:01:00Z')),
     );
   });
 
-  it('settles the matching PENDING transaction and stores the gateway payment', async () => {
-    const result = await applyUpdate.execute(update());
+  it('settles the order from the payment read back from the gateway, not from the event', async () => {
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED', { id: 'gw-9' });
+
+    const result = await applyUpdate.execute('gw-9');
 
     expect(result.isOk() && result.value).toMatchObject({
       status: 'APPROVED',
@@ -43,45 +33,72 @@ describe('ApplyPaymentUpdateUseCase', () => {
     });
   });
 
-  it('releases the stock when the update declines the payment', async () => {
-    await applyUpdate.execute(
-      update({ payment: { ...update().payment, status: 'DECLINED', statusMessage: 'Declined' } }),
-    );
+  it('releases the stock when the gateway reports the payment as declined', async () => {
+    world.gateway.getReply = () => FakeGateway.payment('DECLINED');
+
+    await applyUpdate.execute('gw-1');
 
     expect(world.stock()).toBe(3);
   });
 
-  it('ignores updates for unknown references', async () => {
-    const result = await applyUpdate.execute(update({ reference: 'ORD-OTHER' }));
+  it('ignores payments the gateway does not know or that belong to no order', async () => {
+    world.gateway.getReply = () => FakeGateway.failure('PAYMENT_REJECTED');
+    const unknownPayment = await applyUpdate.execute('gw-404');
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED', { reference: 'ORD-OTHER' });
+    const otherOrder = await applyUpdate.execute('gw-1');
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED', { reference: null });
+    const noReference = await applyUpdate.execute('gw-1');
 
-    expect(result.isOk() && result.value).toBeNull();
+    for (const result of [unknownPayment, otherOrder, noReference]) {
+      expect(result.isOk() && result.value).toBeNull();
+    }
+    expect(stored()?.status).toBe('PENDING');
   });
 
-  it('rejects updates whose amount or currency do not match the order', async () => {
-    const wrongAmount = await applyUpdate.execute(update({ amountInCents: 100 }));
-    const wrongCurrency = await applyUpdate.execute(update({ currency: 'USD' }));
+  it('rejects payments whose amount or currency do not match the order', async () => {
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED', { amountInCents: 100 });
+    const wrongAmount = await applyUpdate.execute('gw-1');
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED', { currency: 'USD' });
+    const wrongCurrency = await applyUpdate.execute('gw-1');
 
     expect(wrongAmount.isErr() && wrongAmount.error.code).toBe('PAYMENT_AMOUNT_MISMATCH');
     expect(wrongCurrency.isErr() && wrongCurrency.error.code).toBe('PAYMENT_AMOUNT_MISMATCH');
-    expect([...world.transactions.items.values()][0]?.status).toBe('PENDING');
+    expect(stored()?.status).toBe('PENDING');
+  });
+
+  it('ignores a payment from another attempt once the order is bound to a gateway payment', async () => {
+    world.gateway.getReply = () => FakeGateway.payment('PENDING', { id: 'gw-approved' });
+    await applyUpdate.execute('gw-approved');
+    world.gateway.getReply = () => FakeGateway.payment('DECLINED', { id: 'gw-old-attempt' });
+
+    const result = await applyUpdate.execute('gw-old-attempt');
+
+    expect(result.isOk() && result.value).toMatchObject({
+      status: 'PENDING',
+      gatewayTransactionId: 'gw-approved',
+    });
+    expect(world.stock()).toBe(1);
   });
 
   it('does not change transactions that are already final', async () => {
-    await applyUpdate.execute(update());
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED');
+    await applyUpdate.execute('gw-1');
+    world.gateway.getReply = () => FakeGateway.payment('DECLINED');
 
-    const result = await applyUpdate.execute(
-      update({ payment: { ...update().payment, status: 'DECLINED' } }),
-    );
+    const result = await applyUpdate.execute('gw-1');
 
     expect(result.isOk() && result.value?.status).toBe('APPROVED');
     expect(world.stock()).toBe(1);
   });
 
-  it('propagates PERSISTENCE_ERROR so the gateway retries the event', async () => {
+  it('propagates gateway outages and storage failures so the gateway retries the event', async () => {
+    world.gateway.getReply = () => FakeGateway.failure('PAYMENT_GATEWAY_UNAVAILABLE');
+    const outage = await applyUpdate.execute('gw-1');
+    world.gateway.getReply = () => FakeGateway.payment('APPROVED');
     world.transactions.failing.add('finalize');
+    const storage = await applyUpdate.execute('gw-1');
 
-    const result = await applyUpdate.execute(update());
-
-    expect(result.isErr() && result.error.code).toBe('PERSISTENCE_ERROR');
+    expect(outage.isErr() && outage.error.code).toBe('PAYMENT_GATEWAY_UNAVAILABLE');
+    expect(storage.isErr() && storage.error.code).toBe('PERSISTENCE_ERROR');
   });
 });

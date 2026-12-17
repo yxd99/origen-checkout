@@ -76,9 +76,12 @@ const fees = {
     },
     {
       provide: ApplyPaymentUpdateUseCase,
-      useFactory: (transactions: TransactionRepository, settlement: PaymentSettlement) =>
-        new ApplyPaymentUpdateUseCase(transactions, settlement),
-      inject: [TRANSACTION_REPOSITORY, PaymentSettlement],
+      useFactory: (
+        transactions: TransactionRepository,
+        gateway: PaymentGateway,
+        settlement: PaymentSettlement,
+      ) => new ApplyPaymentUpdateUseCase(transactions, gateway, settlement),
+      inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY, PaymentSettlement],
     },
     {
       provide: ReconcilePendingTransactionsUseCase,
