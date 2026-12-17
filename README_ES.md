@@ -2,7 +2,7 @@
 
 [English](README.md) | Español
 
-[![CI](https://github.com/yxd99/payment-gateway-integration/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yxd99/payment-gateway-integration/actions/workflows/ci.yml)
+[![CI](https://github.com/yxd99/origen-checkout/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yxd99/origen-checkout/actions/workflows/ci.yml)
 [![cobertura de la API: 99%](https://img.shields.io/badge/cobertura%20API-99%25-brightgreen)](#pruebas)
 [![cobertura de la web: 99%](https://img.shields.io/badge/cobertura%20web-99%25-brightgreen)](#pruebas)
 
