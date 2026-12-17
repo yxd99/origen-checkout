@@ -43,6 +43,13 @@ export interface GatewayPayment {
   cardLastFour: string | null;
 }
 
+export interface PaymentUpdate {
+  reference: string;
+  amountInCents: number;
+  currency: string;
+  payment: GatewayPayment;
+}
+
 export type PaymentGatewayError =
   DomainError<'PAYMENT_GATEWAY_UNAVAILABLE'> | DomainError<'PAYMENT_REJECTED'>;
 
