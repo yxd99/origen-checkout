@@ -1,0 +1,159 @@
+import { Injectable, Logger } from '@nestjs/common';
+
+import type {
+  Delivery as DeliveryRow,
+  Transaction as TransactionRow,
+} from '../../../generated/prisma/client.js';
+import type { PersistenceError } from '../../../shared/domain/domain-error.js';
+import { persistenceError } from '../../../shared/domain/domain-error.js';
+import { AsyncResult, err, ok } from '../../../shared/domain/result.js';
+import { PrismaService } from '../../../shared/infrastructure/database/prisma.service.js';
+import type {
+  IdempotencyConflictError,
+  InsufficientStockError,
+} from '../../domain/checkout.errors.js';
+import { idempotencyConflict, insufficientStock } from '../../domain/checkout.errors.js';
+import type { Transaction } from '../../domain/transaction.js';
+import type {
+  GatewayAttachment,
+  PendingTransactionDraft,
+  TransactionOutcome,
+  TransactionRepository,
+} from '../../domain/transaction.repository.js';
+
+const isIdempotencyKeyViolation = (cause: unknown): boolean =>
+  typeof cause === 'object' &&
+  cause !== null &&
+  (cause as { code?: unknown }).code === 'P2002' &&
+  JSON.stringify((cause as { meta?: unknown }).meta ?? {}).includes('idempotency');
+
+type TransactionWithDelivery = TransactionRow & { delivery: DeliveryRow | null };
+
+const withDelivery = { delivery: true } as const;
+
+export const toTransaction = (row: TransactionWithDelivery): Transaction => ({
+  id: row.id,
+  reference: row.reference,
+  productId: row.productId,
+  quantity: row.quantity,
+  unitPriceInCents: row.unitPriceInCents,
+  productAmountInCents: row.productAmountInCents,
+  baseFeeInCents: row.baseFeeInCents,
+  deliveryFeeInCents: row.deliveryFeeInCents,
+  totalInCents: row.totalInCents,
+  currency: row.currency,
+  status: row.status,
+  statusMessage: row.statusMessage,
+  gatewayTransactionId: row.gatewayTransactionId,
+  cardBrand: row.cardBrand,
+  cardLastFour: row.cardLastFour,
+  deliveryStatus: row.delivery?.status ?? 'PENDING',
+  createdAt: row.createdAt,
+  finalizedAt: row.finalizedAt,
+});
+
+@Injectable()
+export class PrismaTransactionRepository implements TransactionRepository {
+  private readonly logger = new Logger(PrismaTransactionRepository.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  createPending(
+    draft: PendingTransactionDraft,
+  ): AsyncResult<
+    Transaction,
+    InsufficientStockError | IdempotencyConflictError | PersistenceError
+  > {
+    const { customer, delivery, ...transaction } = draft;
+
+    return AsyncResult.fromPromise(
+      this.prisma.$transaction(async (tx) => {
+        const reserved = await tx.product.updateMany({
+          where: { id: draft.productId, stock: { gte: draft.quantity } },
+          data: { stock: { decrement: draft.quantity } },
+        });
+        if (reserved.count === 0) return null;
+
+        const { id: customerId } = await tx.customer.upsert({
+          where: { email: customer.email },
+          create: customer,
+          update: { fullName: customer.fullName, phoneNumber: customer.phoneNumber },
+        });
+
+        return tx.transaction.create({
+          data: {
+            ...transaction,
+            customerId,
+            delivery: { create: { recipientName: customer.fullName, ...delivery } },
+          },
+          include: withDelivery,
+        });
+      }),
+      (cause): IdempotencyConflictError | PersistenceError =>
+        isIdempotencyKeyViolation(cause) ? idempotencyConflict() : this.onError(cause),
+    ).andThen((row) =>
+      row
+        ? ok<Transaction, InsufficientStockError>(toTransaction(row))
+        : err<Transaction, InsufficientStockError>(insufficientStock(draft.productId)),
+    );
+  }
+
+  findById(id: string): AsyncResult<Transaction | null, PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.findUnique({ where: { id }, include: withDelivery }),
+      this.onError,
+    ).map((row) => (row ? toTransaction(row) : null));
+  }
+
+  findByIdempotencyKey(key: string): AsyncResult<Transaction | null, PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.findUnique({ where: { idempotencyKey: key }, include: withDelivery }),
+      this.onError,
+    ).map((row) => (row ? toTransaction(row) : null));
+  }
+
+  attachGatewayPayment(
+    id: string,
+    attachment: GatewayAttachment,
+  ): AsyncResult<Transaction, PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.update({ where: { id }, data: attachment, include: withDelivery }),
+      this.onError,
+    ).map(toTransaction);
+  }
+
+  finalize(id: string, outcome: TransactionOutcome): AsyncResult<Transaction, PersistenceError> {
+    const approved = outcome.status === 'APPROVED';
+
+    return AsyncResult.fromPromise(
+      this.prisma.$transaction(async (tx) => {
+        const settled = await tx.transaction.updateMany({
+          where: { id, status: 'PENDING' },
+          data: { ...outcome, finalizedAt: new Date() },
+        });
+
+        if (settled.count === 1) {
+          const { productId, quantity } = await tx.transaction.findUniqueOrThrow({ where: { id } });
+          await tx.delivery.update({
+            where: { transactionId: id },
+            data: { status: approved ? 'ASSIGNED' : 'CANCELLED' },
+          });
+          if (!approved) {
+            await tx.product.update({
+              where: { id: productId },
+              data: { stock: { increment: quantity } },
+            });
+          }
+        }
+
+        return tx.transaction.findUniqueOrThrow({ where: { id }, include: withDelivery });
+      }),
+      this.onError,
+    ).map(toTransaction);
+  }
+
+  private readonly onError = (cause: unknown): PersistenceError => {
+    this.logger.error(cause instanceof Error ? cause.message : String(cause));
+    return persistenceError();
+  };
+}

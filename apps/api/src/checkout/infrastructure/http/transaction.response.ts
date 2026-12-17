@@ -1,0 +1,72 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { TRANSACTION_STATUSES } from '@repo/shared';
+import type { TransactionStatus } from '@repo/shared';
+
+import type { DeliveryStatus, Transaction } from '../../domain/transaction.js';
+
+export class TransactionResponse {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'ORD-MJ4K2Z1A-3F9C21' })
+  reference!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  productId!: string;
+
+  @ApiProperty({ example: 2 })
+  quantity!: number;
+
+  @ApiProperty({ example: 4_800_000 })
+  unitPriceInCents!: number;
+
+  @ApiProperty({ example: 9_600_000 })
+  productAmountInCents!: number;
+
+  @ApiProperty({ example: 200_000 })
+  baseFeeInCents!: number;
+
+  @ApiProperty({ example: 1_000_000 })
+  deliveryFeeInCents!: number;
+
+  @ApiProperty({ example: 10_800_000 })
+  totalInCents!: number;
+
+  @ApiProperty({ example: 'COP' })
+  currency!: string;
+
+  @ApiProperty({ enum: TRANSACTION_STATUSES })
+  status!: TransactionStatus;
+
+  @ApiProperty({ type: String, nullable: true })
+  statusMessage!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: 'VISA' })
+  cardBrand!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '4242' })
+  cardLastFour!: string | null;
+
+  @ApiProperty({ enum: ['PENDING', 'ASSIGNED', 'CANCELLED'] })
+  deliveryStatus!: DeliveryStatus;
+
+  @ApiProperty({ format: 'date-time' })
+  createdAt!: string;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  finalizedAt!: string | null;
+
+  static from(transaction: Transaction): TransactionResponse {
+    const {
+      gatewayTransactionId: _gatewayTransactionId,
+      createdAt,
+      finalizedAt,
+      ...rest
+    } = transaction;
+    return Object.assign(new TransactionResponse(), {
+      ...rest,
+      createdAt: createdAt.toISOString(),
+      finalizedAt: finalizedAt?.toISOString() ?? null,
+    });
+  }
+}

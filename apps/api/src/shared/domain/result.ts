@@ -115,6 +115,14 @@ export class AsyncResult<T, E> implements PromiseLike<Result<T, E>> {
     );
   }
 
+  orElse<F>(fn: (error: E) => Awaitable<Result<T, F>>): AsyncResult<T, F> {
+    return new AsyncResult(
+      this.promise.then((result): Awaitable<Result<T, F>> =>
+        result.isOk() ? ok<T, F>(result.value) : fn(result.error),
+      ),
+    );
+  }
+
   match<R>(matcher: ResultMatcher<T, E, R>): Promise<R> {
     return this.promise.then((result) => result.match(matcher));
   }

@@ -1,0 +1,62 @@
+import { Module } from '@nestjs/common';
+
+import { env } from '../config/env.js';
+import type { ProductRepository } from '../products/domain/product.repository.js';
+import { PRODUCT_REPOSITORY } from '../products/domain/product.repository.js';
+import { ProductsModule } from '../products/products.module.js';
+import { CreateTransactionUseCase } from './application/create-transaction.use-case.js';
+import { GetCheckoutConfigUseCase } from './application/get-checkout-config.use-case.js';
+import { GetTransactionUseCase } from './application/get-transaction.use-case.js';
+import type { PaymentGateway } from './domain/payment-gateway.js';
+import { PAYMENT_GATEWAY } from './domain/payment-gateway.js';
+import type { TransactionRepository } from './domain/transaction.repository.js';
+import { TRANSACTION_REPOSITORY } from './domain/transaction.repository.js';
+import { HttpPaymentGateway } from './infrastructure/gateway/http-payment-gateway.js';
+import { CheckoutController } from './infrastructure/http/checkout.controller.js';
+import { PrismaTransactionRepository } from './infrastructure/persistence/prisma-transaction.repository.js';
+
+const fees = {
+  baseFeeInCents: env.BASE_FEE_IN_CENTS,
+  deliveryFeeInCents: env.DELIVERY_FEE_IN_CENTS,
+};
+
+@Module({
+  imports: [ProductsModule],
+  controllers: [CheckoutController],
+  providers: [
+    { provide: TRANSACTION_REPOSITORY, useClass: PrismaTransactionRepository },
+    {
+      provide: PAYMENT_GATEWAY,
+      useFactory: () =>
+        new HttpPaymentGateway({
+          baseUrl: env.GATEWAY_BASE_URL,
+          publicKey: env.GATEWAY_PUBLIC_KEY,
+          privateKey: env.GATEWAY_PRIVATE_KEY,
+          integritySecret: env.GATEWAY_INTEGRITY_SECRET,
+          timeoutMs: env.GATEWAY_TIMEOUT_MS,
+        }),
+    },
+    {
+      provide: GetCheckoutConfigUseCase,
+      useFactory: (gateway: PaymentGateway) =>
+        new GetCheckoutConfigUseCase(gateway, { ...fees, publicKey: env.GATEWAY_PUBLIC_KEY }),
+      inject: [PAYMENT_GATEWAY],
+    },
+    {
+      provide: CreateTransactionUseCase,
+      useFactory: (
+        products: ProductRepository,
+        transactions: TransactionRepository,
+        gateway: PaymentGateway,
+      ) => new CreateTransactionUseCase(products, transactions, gateway, fees),
+      inject: [PRODUCT_REPOSITORY, TRANSACTION_REPOSITORY, PAYMENT_GATEWAY],
+    },
+    {
+      provide: GetTransactionUseCase,
+      useFactory: (transactions: TransactionRepository, gateway: PaymentGateway) =>
+        new GetTransactionUseCase(transactions, gateway),
+      inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY],
+    },
+  ],
+})
+export class CheckoutModule {}

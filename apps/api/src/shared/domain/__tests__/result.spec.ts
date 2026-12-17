@@ -110,3 +110,17 @@ describe('AsyncResult', () => {
     expect(message).toBe('Yesid');
   });
 });
+
+describe('AsyncResult.orElse', () => {
+  it('recovers from an error and skips successful results', async () => {
+    const recovered = await AsyncResult.from(err<number, string>('boom')).orElse((error) =>
+      ok<number, string>(error.length),
+    );
+    const untouched = await AsyncResult.from(ok<number, string>(1)).orElse(() =>
+      ok<number, string>(2),
+    );
+
+    expect(recovered.unwrapOr(0)).toBe(4);
+    expect(untouched.unwrapOr(0)).toBe(1);
+  });
+});
