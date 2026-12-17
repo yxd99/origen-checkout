@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TransactionStatus } from '@repo/shared';
 
 import type {
   Delivery as DeliveryRow,
@@ -14,6 +15,7 @@ import type {
 } from '../../domain/checkout.errors.js';
 import { idempotencyConflict, insufficientStock } from '../../domain/checkout.errors.js';
 import type { Transaction } from '../../domain/transaction.js';
+import { DeliveryStatus } from '../../domain/transaction.js';
 import type {
   GatewayAttachment,
   PendingTransactionDraft,
@@ -47,7 +49,7 @@ export const toTransaction = (row: TransactionWithDelivery): Transaction => ({
   gatewayTransactionId: row.gatewayTransactionId,
   cardBrand: row.cardBrand,
   cardLastFour: row.cardLastFour,
-  deliveryStatus: row.delivery?.status ?? 'PENDING',
+  deliveryStatus: row.delivery?.status ?? DeliveryStatus.Pending,
   createdAt: row.createdAt,
   finalizedAt: row.finalizedAt,
 });
@@ -105,6 +107,28 @@ export class PrismaTransactionRepository implements TransactionRepository {
     ).map((row) => (row ? toTransaction(row) : null));
   }
 
+  findByReference(reference: string): AsyncResult<Transaction | null, PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.findUnique({ where: { reference }, include: withDelivery }),
+      this.onError,
+    ).map((row) => (row ? toTransaction(row) : null));
+  }
+
+  findStalePending(
+    createdBefore: Date,
+    limit: number,
+  ): AsyncResult<Transaction[], PersistenceError> {
+    return AsyncResult.fromPromise(
+      this.prisma.transaction.findMany({
+        where: { status: TransactionStatus.Pending, createdAt: { lt: createdBefore } },
+        orderBy: { createdAt: 'asc' },
+        take: limit,
+        include: withDelivery,
+      }),
+      this.onError,
+    ).map((rows) => rows.map(toTransaction));
+  }
+
   findByIdempotencyKey(key: string): AsyncResult<Transaction | null, PersistenceError> {
     return AsyncResult.fromPromise(
       this.prisma.transaction.findUnique({ where: { idempotencyKey: key }, include: withDelivery }),
@@ -117,18 +141,25 @@ export class PrismaTransactionRepository implements TransactionRepository {
     attachment: GatewayAttachment,
   ): AsyncResult<Transaction, PersistenceError> {
     return AsyncResult.fromPromise(
-      this.prisma.transaction.update({ where: { id }, data: attachment, include: withDelivery }),
+      this.prisma.transaction
+        .updateMany({
+          where: { id, status: TransactionStatus.Pending, gatewayTransactionId: null },
+          data: attachment,
+        })
+        .then(() =>
+          this.prisma.transaction.findUniqueOrThrow({ where: { id }, include: withDelivery }),
+        ),
       this.onError,
     ).map(toTransaction);
   }
 
   finalize(id: string, outcome: TransactionOutcome): AsyncResult<Transaction, PersistenceError> {
-    const approved = outcome.status === 'APPROVED';
+    const approved = outcome.status === TransactionStatus.Approved;
 
     return AsyncResult.fromPromise(
       this.prisma.$transaction(async (tx) => {
         const settled = await tx.transaction.updateMany({
-          where: { id, status: 'PENDING' },
+          where: { id, status: TransactionStatus.Pending },
           data: { ...outcome, finalizedAt: new Date() },
         });
 
@@ -136,7 +167,7 @@ export class PrismaTransactionRepository implements TransactionRepository {
           const { productId, quantity } = await tx.transaction.findUniqueOrThrow({ where: { id } });
           await tx.delivery.update({
             where: { transactionId: id },
-            data: { status: approved ? 'ASSIGNED' : 'CANCELLED' },
+            data: { status: approved ? DeliveryStatus.Assigned : DeliveryStatus.Cancelled },
           });
           if (!approved) {
             await tx.product.update({

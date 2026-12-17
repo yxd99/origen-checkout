@@ -46,7 +46,7 @@ export class InMemoryProducts implements ProductRepository {
 
 export class InMemoryTransactions implements TransactionRepository {
   readonly items = new Map<string, Transaction>();
-  readonly failing = new Set<'attachGatewayPayment' | 'finalize'>();
+  readonly failing = new Set<'attachGatewayPayment' | 'finalize' | 'findStalePending'>();
   private readonly keys = new Map<string, string>();
   private sequence = 0;
 
@@ -88,12 +88,33 @@ export class InMemoryTransactions implements TransactionRepository {
     return AsyncResult.from(ok(this.items.get(id) ?? null));
   }
 
+  findByReference(reference: string) {
+    const found = [...this.items.values()].find((item) => item.reference === reference);
+    return AsyncResult.from(ok(found ?? null));
+  }
+
+  findStalePending(createdBefore: Date, limit: number) {
+    if (this.failing.has('findStalePending')) {
+      return AsyncResult.from(
+        err<Transaction[], ReturnType<typeof persistenceError>>(persistenceError()),
+      );
+    }
+    const stale = [...this.items.values()]
+      .filter((item) => item.status === 'PENDING' && item.createdAt < createdBefore)
+      .slice(0, limit);
+    return AsyncResult.from(ok(stale));
+  }
+
   findByIdempotencyKey(key: string) {
     const id = this.keys.get(key);
     return AsyncResult.from(ok(id ? (this.items.get(id) ?? null) : null));
   }
 
   attachGatewayPayment(id: string, attachment: GatewayAttachment) {
+    const current = this.items.get(id);
+    if (current && (current.status !== 'PENDING' || current.gatewayTransactionId)) {
+      return this.update(id, {});
+    }
     if (this.failing.has('attachGatewayPayment')) {
       return AsyncResult.from(
         err<Transaction, ReturnType<typeof persistenceError>>(persistenceError()),
@@ -148,9 +169,22 @@ export class FakeGateway implements PaymentGateway {
       }),
     );
 
-  static payment(status: GatewayPayment['status']): GatewayReply {
+  static payment(
+    status: GatewayPayment['status'],
+    overrides: Partial<GatewayPayment> = {},
+  ): GatewayReply {
     return AsyncResult.from(
-      ok({ id: 'gw-1', status, statusMessage: null, cardBrand: 'VISA', cardLastFour: '4242' }),
+      ok({
+        id: 'gw-1',
+        reference: 'ORD-TEST',
+        amountInCents: 10_800_000,
+        currency: 'COP',
+        status,
+        statusMessage: null,
+        cardBrand: 'VISA',
+        cardLastFour: '4242',
+        ...overrides,
+      }),
     );
   }
 

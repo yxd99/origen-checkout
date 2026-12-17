@@ -1,9 +1,9 @@
-import type { Customer, Delivery } from '@repo/shared';
+import type { Customer, Delivery, FinalTransactionStatus } from '@repo/shared';
 
 import type { PersistenceError } from '../../shared/domain/domain-error.js';
 import type { AsyncResult } from '../../shared/domain/result.js';
 import type { IdempotencyConflictError, InsufficientStockError } from './checkout.errors.js';
-import type { FinalTransactionStatus, Transaction } from './transaction.js';
+import type { Transaction } from './transaction.js';
 
 export const TRANSACTION_REPOSITORY = Symbol('TransactionRepository');
 
@@ -38,7 +38,12 @@ export interface TransactionRepository {
     draft: PendingTransactionDraft,
   ): AsyncResult<Transaction, InsufficientStockError | IdempotencyConflictError | PersistenceError>;
   findById(id: string): AsyncResult<Transaction | null, PersistenceError>;
+  findByReference(reference: string): AsyncResult<Transaction | null, PersistenceError>;
   findByIdempotencyKey(key: string): AsyncResult<Transaction | null, PersistenceError>;
+  findStalePending(
+    createdBefore: Date,
+    limit: number,
+  ): AsyncResult<Transaction[], PersistenceError>;
   attachGatewayPayment(
     id: string,
     attachment: GatewayAttachment,

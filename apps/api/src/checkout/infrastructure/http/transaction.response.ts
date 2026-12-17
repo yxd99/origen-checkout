@@ -3,6 +3,7 @@ import { TRANSACTION_STATUSES } from '@repo/shared';
 import type { TransactionStatus } from '@repo/shared';
 
 import type { DeliveryStatus, Transaction } from '../../domain/transaction.js';
+import { DELIVERY_STATUSES } from '../../domain/transaction.js';
 
 export class TransactionResponse {
   @ApiProperty({ format: 'uuid' })
@@ -47,7 +48,7 @@ export class TransactionResponse {
   @ApiProperty({ type: String, nullable: true, example: '4242' })
   cardLastFour!: string | null;
 
-  @ApiProperty({ enum: ['PENDING', 'ASSIGNED', 'CANCELLED'] })
+  @ApiProperty({ enum: DELIVERY_STATUSES })
   deliveryStatus!: DeliveryStatus;
 
   @ApiProperty({ format: 'date-time' })

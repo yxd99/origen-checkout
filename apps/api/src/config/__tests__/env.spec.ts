@@ -93,6 +93,7 @@ describe('payment gateway settings', () => {
       BASE_FEE_IN_CENTS: 200_000,
       DELIVERY_FEE_IN_CENTS: 1_000_000,
       GATEWAY_TIMEOUT_MS: 10_000,
+      RECONCILE_INTERVAL_MS: 60_000,
     });
   });
 });

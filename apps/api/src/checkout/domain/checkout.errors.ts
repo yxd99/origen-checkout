@@ -19,3 +19,10 @@ export const idempotencyConflict = (): IdempotencyConflictError => ({
   code: 'IDEMPOTENCY_CONFLICT',
   message: 'A request with this Idempotency-Key is already being processed',
 });
+
+export type PaymentAmountMismatchError = DomainError<'PAYMENT_AMOUNT_MISMATCH'>;
+
+export const paymentAmountMismatch = (reference: string): PaymentAmountMismatchError => ({
+  code: 'PAYMENT_AMOUNT_MISMATCH',
+  message: `The payment update for ${reference} does not match the order amount`,
+});
