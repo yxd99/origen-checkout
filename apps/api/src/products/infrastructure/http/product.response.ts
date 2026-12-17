@@ -4,18 +4,18 @@ import type { Product, ProductVariant, VariantOption } from '../../domain/produc
 import { fromPriceInCents, totalStock } from '../../domain/product';
 
 export class VariantOptionResponse {
-  @ApiProperty({ example: 'Presentación' })
+  @ApiProperty({ example: 'Presentación', description: 'What the option chooses' })
   name!: string;
 
-  @ApiProperty({ example: '500 g' })
+  @ApiProperty({ example: '500 g', description: 'The chosen value' })
   value!: string;
 }
 
 export class ProductVariantResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', description: 'Send it as `variantId` to buy this variant' })
   id!: string;
 
-  @ApiProperty({ example: 'cafe-sierra-nevada-500g-grano' })
+  @ApiProperty({ example: 'cafe-sierra-nevada-500g-grano', description: 'Stock keeping unit' })
   sku!: string;
 
   @ApiProperty({
@@ -25,10 +25,10 @@ export class ProductVariantResponse {
   })
   options!: VariantOption[];
 
-  @ApiProperty({ example: 4_800_000, description: 'Unit price in cents' })
+  @ApiProperty({ type: 'integer', example: 4_800_000, description: 'Unit price in cents' })
   priceInCents!: number;
 
-  @ApiProperty({ example: 25, description: 'Units available' })
+  @ApiProperty({ type: 'integer', example: 25, description: 'Units available' })
   stock!: number;
 
   static from(variant: ProductVariant): ProductVariantResponse {
@@ -37,31 +37,45 @@ export class ProductVariantResponse {
 }
 
 export class ProductResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', description: 'Product id' })
   id!: string;
 
-  @ApiProperty({ example: 'cafe-sierra-nevada' })
+  @ApiProperty({ example: 'cafe-sierra-nevada', description: 'Readable identifier' })
   slug!: string;
 
-  @ApiProperty({ example: 'Café Sierra Nevada' })
+  @ApiProperty({ example: 'Café Sierra Nevada', description: 'Name shown in the store' })
   name!: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    example: 'Café de origen de la Sierra Nevada de Santa Marta.',
+    description: 'Text shown in the store',
+  })
   description!: string;
 
-  @ApiProperty({ example: '/images/products/cafe-sierra-nevada.webp' })
+  @ApiProperty({
+    example: '/images/products/cafe-sierra-nevada.webp',
+    description: 'Photo path, relative to the store',
+  })
   imageUrl!: string;
 
-  @ApiProperty({ example: 'COP' })
+  @ApiProperty({ example: 'COP', description: 'ISO 4217 currency code' })
   currency!: string;
 
-  @ApiProperty({ example: 2_600_000, description: 'Price of the cheapest variant, in cents' })
+  @ApiProperty({
+    type: 'integer',
+    example: 2_600_000,
+    description: 'Price of the cheapest variant, in cents',
+  })
   fromPriceInCents!: number;
 
-  @ApiProperty({ example: 77, description: 'Units available across all variants' })
+  @ApiProperty({ type: 'integer', example: 77, description: 'Units available across all variants' })
   totalStock!: number;
 
-  @ApiProperty({ type: ProductVariantResponse, isArray: true })
+  @ApiProperty({
+    type: ProductVariantResponse,
+    isArray: true,
+    description: 'What can be bought, each with its own price and stock',
+  })
   variants!: ProductVariantResponse[];
 
   static from(product: Product): ProductResponse {

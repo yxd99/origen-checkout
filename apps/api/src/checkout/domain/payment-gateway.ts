@@ -52,3 +52,11 @@ export interface PaymentGateway {
     reference: string,
   ): AsyncResult<GatewayPayment | null, PaymentGatewayError>;
 }
+
+export const paymentGatewayUnavailable = (): Extract<
+  PaymentGatewayError,
+  { code: 'PAYMENT_GATEWAY_UNAVAILABLE' }
+> => ({
+  code: 'PAYMENT_GATEWAY_UNAVAILABLE',
+  message: 'The payment gateway is not available, try again later',
+});

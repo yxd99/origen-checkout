@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
 import { HttpStatus } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Application } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
@@ -11,6 +10,7 @@ import { env } from './config/env';
 import type { ErrorBody } from './shared/infrastructure/http/error-body';
 import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter';
 import { LoggingInterceptor } from './shared/infrastructure/http/logging.interceptor';
+import { setupOpenApi } from './shared/infrastructure/http/openapi';
 import { REQUEST_ID_HEADER, requestId } from './shared/infrastructure/http/request-id.middleware';
 
 export const API_PREFIX = 'api';
@@ -56,12 +56,5 @@ export function configureApp(app: INestApplication, config: Env = env): void {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new LoggingInterceptor());
 
-  if (config.SWAGGER_ENABLED) {
-    const document = new DocumentBuilder()
-      .setTitle('Payment Gateway API')
-      .setDescription('Products, customers, transactions and deliveries for the card checkout')
-      .setVersion('1.0')
-      .build();
-    SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, document));
-  }
+  if (config.SWAGGER_ENABLED) setupOpenApi(app);
 }
