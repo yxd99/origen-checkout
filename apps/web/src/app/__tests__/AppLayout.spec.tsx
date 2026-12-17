@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { mockApi } from '../../../test/http';
 import { renderApp } from '../../../test/render';
@@ -21,6 +22,19 @@ describe('AppLayout', () => {
     );
     expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido');
     expect(screen.getByRole('link', { name: STORE_NAME })).toHaveAttribute('href', '/');
+  });
+
+  it('links to the purchases, and back to the store from them', async () => {
+    mockApi({ 'GET /products': () => ({ body: [] }) });
+    const user = userEvent.setup();
+    renderApp('/');
+    const header = within(screen.getByRole('banner'));
+
+    await user.click(header.getByRole('link', { name: 'Mis compras' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Mis compras' })).toBeInTheDocument();
+    expect(header.queryByRole('link', { name: 'Mis compras' })).not.toBeInTheDocument();
+    expect(header.getByRole('link', { name: 'Volver a la tienda' })).toHaveAttribute('href', '/');
   });
 
   it('shows a not found page with a way back for unknown paths', () => {

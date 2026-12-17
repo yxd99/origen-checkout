@@ -1,5 +1,6 @@
 import type { TransactionStatus } from '@repo/shared';
 import { createSlice } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
 
 import type { Transaction } from '../../checkout/api/checkout.api';
 import { checkoutApi } from '../../checkout/api/checkout.api';
@@ -41,6 +42,7 @@ const purchasesSlice = createSlice({
   initialState,
   reducers: {
     purchasesCleared: () => ({ items: [] }),
+    purchasesReplaced: (_, { payload }: PayloadAction<Purchase[]>) => ({ items: payload }),
   },
   extraReducers: (builder) => {
     builder
@@ -55,7 +57,7 @@ const purchasesSlice = createSlice({
   },
 });
 
-export const { purchasesCleared } = purchasesSlice.actions;
+export const { purchasesCleared, purchasesReplaced } = purchasesSlice.actions;
 export const purchasesReducer = purchasesSlice.reducer;
 
 export const selectPurchases = (state: { purchases: PurchasesState }): Purchase[] =>

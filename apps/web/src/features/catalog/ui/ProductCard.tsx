@@ -10,8 +10,8 @@ export function ProductCard({ product }: { product: Product }) {
   const presentations = presentationSummary(product);
 
   return (
-    <Link to={`/productos/${product.id}`} className="group block rounded-l no-underline">
-      <article className="flex h-full flex-col gap-2.5 rounded-l border border-line bg-surface p-3 text-ink transition-colors group-hover:border-accent">
+    <Link to={`/productos/${product.id}`} className="group block rounded-lg no-underline">
+      <article className="flex h-full flex-col gap-2.5 rounded-lg border border-line bg-surface p-3 text-ink transition-colors group-hover:border-accent">
         <ProductImage
           src={product.imageUrl}
           name={product.name}

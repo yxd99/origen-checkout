@@ -133,7 +133,7 @@ export function SummaryDialog({
               </div>
             </dl>
 
-            <div className="grid grid-cols-2 gap-3 rounded-l bg-ground p-3">
+            <div className="grid grid-cols-2 gap-3 rounded-lg bg-ground p-3">
               <div className="flex min-w-0 flex-col gap-1">
                 <span className={BOX_LABEL}>Tarjeta</span>
                 <span className="text-sm">
