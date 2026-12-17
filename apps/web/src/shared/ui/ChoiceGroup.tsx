@@ -17,7 +17,7 @@ export function ChoiceGroup({ legend, options, value, onChange }: ChoiceGroupPro
         {options.map((option) => (
           <label
             key={option}
-            className="flex min-h-11 cursor-pointer items-center rounded-m border border-control bg-surface px-4.5 text-[0.9375rem] transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-checked:shadow-[inset_0_0_0_1px_var(--color-accent)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className="flex min-h-11 cursor-pointer items-center rounded-m border border-control bg-surface px-4.5 text-[0.9375rem] transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-checked:shadow-[inset_0_0_0_0.0625rem_var(--color-accent)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"
