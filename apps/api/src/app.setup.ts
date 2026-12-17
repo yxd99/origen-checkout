@@ -6,6 +6,7 @@ import helmet from 'helmet';
 
 import type { Env } from './config/env.js';
 import { env } from './config/env.js';
+import type { ErrorBody } from './shared/infrastructure/http/error-body.js';
 import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter.js';
 
 export const API_PREFIX = 'api';
@@ -27,13 +28,14 @@ export function configureApp(app: INestApplication, config: Env = env): void {
       legacyHeaders: false,
       skip: (request) => request.path === HEALTH_PATH,
       handler: (request, response) => {
-        response.status(HttpStatus.TOO_MANY_REQUESTS).json({
+        const body: ErrorBody = {
           statusCode: HttpStatus.TOO_MANY_REQUESTS,
           error: 'Too Many Requests',
           message: 'Too many requests, please try again later',
           path: request.originalUrl,
           timestamp: new Date().toISOString(),
-        });
+        };
+        response.status(HttpStatus.TOO_MANY_REQUESTS).json(body);
       },
     }),
   );
