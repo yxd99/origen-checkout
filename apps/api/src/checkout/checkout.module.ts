@@ -10,10 +10,13 @@ import { GetCheckoutConfigUseCase } from './application/get-checkout-config.use-
 import { GetTransactionUseCase } from './application/get-transaction.use-case';
 import { PaymentSettlement } from './application/payment-settlement';
 import { ReconcilePendingTransactionsUseCase } from './application/reconcile-pending-transactions.use-case';
+import { ViewTransactionUseCase } from './application/view-transaction.use-case';
 import type { PaymentGateway } from './domain/payment-gateway';
 import { PAYMENT_GATEWAY } from './domain/payment-gateway';
 import type { TransactionRepository } from './domain/transaction.repository';
 import { TRANSACTION_REPOSITORY } from './domain/transaction.repository';
+import type { TransactionAccess } from './domain/transaction-access';
+import { TRANSACTION_ACCESS } from './domain/transaction-access';
 import { HttpPaymentGateway } from './infrastructure/gateway/http-payment-gateway';
 import { CheckoutController } from './infrastructure/http/checkout.controller';
 import {
@@ -22,6 +25,7 @@ import {
 } from './infrastructure/http/payment-webhook.controller';
 import { ReconciliationScheduler } from './infrastructure/jobs/reconciliation.scheduler';
 import { PrismaTransactionRepository } from './infrastructure/persistence/prisma-transaction.repository';
+import { HmacTransactionAccess } from './infrastructure/security/hmac-transaction-access';
 
 const fees = {
   baseFeeInCents: env.BASE_FEE_IN_CENTS,
@@ -34,6 +38,10 @@ const fees = {
   providers: [
     { provide: TRANSACTION_REPOSITORY, useClass: PrismaTransactionRepository },
     { provide: GATEWAY_EVENTS_SECRET, useValue: env.GATEWAY_EVENTS_SECRET },
+    {
+      provide: TRANSACTION_ACCESS,
+      useFactory: () => new HmacTransactionAccess(env.TRANSACTION_ACCESS_SECRET),
+    },
     {
       provide: PAYMENT_GATEWAY,
       useFactory: () =>
@@ -77,6 +85,12 @@ const fees = {
         settlement: PaymentSettlement,
       ) => new GetTransactionUseCase(transactions, gateway, settlement),
       inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY, PaymentSettlement],
+    },
+    {
+      provide: ViewTransactionUseCase,
+      useFactory: (access: TransactionAccess, getTransaction: GetTransactionUseCase) =>
+        new ViewTransactionUseCase(access, getTransaction),
+      inject: [TRANSACTION_ACCESS, GetTransactionUseCase],
     },
     {
       provide: ApplyPaymentUpdateUseCase,

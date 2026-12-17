@@ -16,6 +16,7 @@ import {
   TEST_FORTUNE,
 } from './doubles/checkout';
 
+const TOKEN_HEADER = 'X-Transaction-Token';
 const products = new InMemoryProducts();
 const transactions = new InMemoryTransactions(products);
 const gateway = new FakeGateway();
@@ -92,6 +93,7 @@ describe('Checkout (e2e)', () => {
       createdAt: '2026-12-16T12:00:00.000Z',
       finalizedAt: null,
       fortune: null,
+      accessToken: expect.stringMatching(/^[\w-]{43}$/),
     });
     expect(response.body).not.toHaveProperty('gatewayTransactionId');
   });
@@ -105,6 +107,7 @@ describe('Checkout (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .get(`/api/transactions/${created.body.id}`)
+      .set(TOKEN_HEADER, created.body.accessToken)
       .expect(200);
 
     expect(response.body).toMatchObject({
@@ -164,6 +167,43 @@ describe('Checkout (e2e)', () => {
       .expect(409);
 
     expect(response.body).toMatchObject({ code: 'INSUFFICIENT_STOCK' });
+  });
+
+  it('GET /api/transactions/:id hides a transaction from anyone without its access token', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .set('Idempotency-Key', 'checkout-key-owner')
+      .send(body)
+      .expect(201);
+    const other = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .set('Idempotency-Key', 'checkout-key-other')
+      .send(body)
+      .expect(201);
+    const replay = await request(app.getHttpServer())
+      .post('/api/transactions')
+      .set('Idempotency-Key', 'checkout-key-owner')
+      .send(body)
+      .expect(201);
+    const path = `/api/transactions/${created.body.id}`;
+
+    const anonymous = await request(app.getHttpServer()).get(path).expect(404);
+    await request(app.getHttpServer())
+      .get(path)
+      .set(TOKEN_HEADER, other.body.accessToken)
+      .expect(404);
+    await request(app.getHttpServer()).get(path).set(TOKEN_HEADER, 'not-a-token').expect(404);
+
+    expect(anonymous.body).toMatchObject({ code: 'TRANSACTION_NOT_FOUND' });
+    expect(anonymous.body).not.toHaveProperty('reference');
+    expect(replay.body.accessToken).toBe(created.body.accessToken);
+
+    const owner = await request(app.getHttpServer())
+      .get(path)
+      .set(TOKEN_HEADER, created.body.accessToken)
+      .expect(200);
+    expect(created.headers['cache-control']).toBe('private, no-store');
+    expect(owner.headers['cache-control']).toBe('private, no-store');
   });
 
   it('GET /api/transactions/:id answers 404 for unknown transactions', async () => {

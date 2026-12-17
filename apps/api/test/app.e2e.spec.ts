@@ -16,6 +16,7 @@ const baseConfig = {
   GATEWAY_PRIVATE_KEY: 'prv_test_key',
   GATEWAY_INTEGRITY_SECRET: 'test_integrity_secret',
   GATEWAY_EVENTS_SECRET: 'test_events_secret',
+  TRANSACTION_ACCESS_SECRET: 'test_transaction_access_secret_0123456789',
 };
 
 async function createApp(config: Env = env): Promise<INestApplication> {
@@ -61,6 +62,20 @@ describe('API bootstrap (e2e)', () => {
 
     expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('lets the web app send its custom headers across origins', async () => {
+    const headers = ['Content-Type', 'Idempotency-Key', 'X-Request-Id', 'X-Transaction-Token'];
+
+    const preflight = await request(app.getHttpServer())
+      .options('/api/transactions/0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9e01')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'GET')
+      .set('Access-Control-Request-Headers', headers.join(',').toLowerCase())
+      .expect(204);
+
+    const allowed = String(preflight.headers['access-control-allow-headers']).toLowerCase();
+    expect(allowed.split(',').sort()).toEqual(headers.map((name) => name.toLowerCase()).sort());
   });
 
   it('returns the standard error shape for unknown routes', async () => {

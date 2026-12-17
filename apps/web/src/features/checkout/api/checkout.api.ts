@@ -37,6 +37,17 @@ export interface Transaction {
   finalizedAt: string | null;
 }
 
+export interface CreatedTransaction extends Transaction {
+  accessToken: string;
+}
+
+export interface TransactionLookup {
+  id: string;
+  accessToken: string;
+}
+
+export const TRANSACTION_TOKEN_HEADER = 'X-Transaction-Token';
+
 export interface CreateTransactionArgs {
   body: CreateTransactionRequest;
   idempotencyKey: string;
@@ -47,10 +58,13 @@ export const checkoutApi = api.injectEndpoints({
     getCheckoutConfig: build.query<CheckoutConfig, void>({
       query: () => '/checkout/config',
     }),
-    getTransaction: build.query<Transaction, string>({
-      query: (id) => `/transactions/${encodeURIComponent(id)}`,
+    getTransaction: build.query<Transaction, TransactionLookup>({
+      query: ({ id, accessToken }) => ({
+        url: `/transactions/${encodeURIComponent(id)}`,
+        headers: { [TRANSACTION_TOKEN_HEADER]: accessToken },
+      }),
     }),
-    createTransaction: build.mutation<Transaction, CreateTransactionArgs>({
+    createTransaction: build.mutation<CreatedTransaction, CreateTransactionArgs>({
       query: ({ body, idempotencyKey }) => ({
         url: '/transactions',
         method: 'POST',

@@ -50,7 +50,7 @@ function signedEvent(reference: string, amountInCents: number, status: string) {
 
 describe('Payment webhook (e2e)', () => {
   let app: INestApplication;
-  let created: { id: string; reference: string; totalInCents: number };
+  let created: { id: string; reference: string; totalInCents: number; accessToken: string };
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -112,6 +112,7 @@ describe('Payment webhook (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .get(`/api/transactions/${created.id}`)
+      .set('X-Transaction-Token', created.accessToken)
       .expect(200);
 
     expect(response.body).toMatchObject({ status: 'APPROVED', deliveryStatus: 'ASSIGNED' });

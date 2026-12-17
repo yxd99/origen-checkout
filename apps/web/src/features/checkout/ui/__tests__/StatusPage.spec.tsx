@@ -13,12 +13,30 @@ const transaction = approvedTransaction;
 const path = `/estado/${transaction.id}`;
 const item = { productId: coffee.id, variantId: transaction.variantId, quantity: 2 };
 const checkout = { item, contact, transactionId: transaction.id, paymentAttemptKey: null };
+const ACCESS_TOKEN = 'access-token-of-this-browser';
+const purchases = {
+  items: [
+    {
+      id: transaction.id,
+      reference: transaction.reference,
+      productName: transaction.productName,
+      variantLabel: transaction.variantLabel,
+      quantity: transaction.quantity,
+      totalInCents: transaction.totalInCents,
+      status: 'PENDING' as const,
+      createdAt: transaction.createdAt,
+      accessToken: ACCESS_TOKEN,
+    },
+  ],
+};
 
 const serve = (...replies: Reply[]) => {
-  const calls = { transaction: 0, product: 0 };
+  const calls = { transaction: 0, product: 0, tokens: [] as (string | null)[] };
   mockApi({
-    [`GET /transactions/${transaction.id}`]: () =>
-      replies[Math.min(calls.transaction++, replies.length - 1)]!,
+    [`GET /transactions/${transaction.id}`]: (request) => {
+      calls.tokens.push(request.headers.get('X-Transaction-Token'));
+      return replies[Math.min(calls.transaction++, replies.length - 1)]!;
+    },
     [`GET /products/${coffee.id}`]: () => (calls.product++, { body: coffee }),
     'GET /checkout/config': () => ({
       body: { baseFeeInCents: 200_000, deliveryFeeInCents: 1_000_000 },
@@ -37,7 +55,7 @@ describe('StatusPage', () => {
 
   it('thanks the customer, shows the purchase and closes the checkout', async () => {
     serve({ body: transaction });
-    const { store } = renderApp(path, { checkout });
+    const { store } = renderApp(path, { checkout, purchases });
 
     expect(
       await screen.findByRole('heading', { name: '¡Gracias por su compra!' }),
@@ -67,7 +85,7 @@ describe('StatusPage', () => {
 
   it('opens the fortune cookie with the phrase that belongs to this purchase', async () => {
     serve({ body: transaction });
-    renderApp(path, { checkout });
+    renderApp(path, { checkout, purchases });
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('button', { name: 'Abrir su galleta de la fortuna' }));
@@ -84,7 +102,7 @@ describe('StatusPage', () => {
       configurable: true,
       value: () => ({ matches: false }),
     });
-    renderApp(path, { checkout });
+    renderApp(path, { checkout, purchases });
     const user = userEvent.setup();
     const cookie = await screen.findByRole('button', { name: 'Abrir su galleta de la fortuna' });
 
@@ -104,7 +122,7 @@ describe('StatusPage', () => {
 
   it('skips the fortune cookie when the purchase has none', async () => {
     serve({ body: { ...transaction, fortune: null } });
-    renderApp(path, { checkout });
+    renderApp(path, { checkout, purchases });
 
     expect(
       await screen.findByRole('heading', { name: '¡Gracias por su compra!' }),
@@ -117,7 +135,7 @@ describe('StatusPage', () => {
   it('keeps checking a pending payment until it is final', async () => {
     jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] });
     const calls = serve(withStatus('PENDING'), { body: transaction });
-    renderApp(path, { checkout });
+    renderApp(path, { checkout, purchases });
 
     expect(await screen.findByRole('heading', { name: 'Confirmando su pago' })).toBeInTheDocument();
     await act(() => jest.advanceTimersByTimeAsync(STATUS_POLL_INTERVAL_MS));
@@ -130,7 +148,7 @@ describe('StatusPage', () => {
 
   it('lets the customer try another card after a declined payment', async () => {
     serve(withStatus('DECLINED'));
-    const { store } = renderApp(path, { checkout });
+    const { store } = renderApp(path, { checkout, purchases });
 
     expect(await screen.findByRole('heading', { name: 'Pago rechazado' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Intentar con otra tarjeta' })).toHaveAttribute(
@@ -149,7 +167,7 @@ describe('StatusPage', () => {
 
   it('explains a gateway error and offers to try again', async () => {
     serve(withStatus('ERROR'));
-    renderApp(path, { checkout });
+    renderApp(path, { checkout, purchases });
 
     expect(
       await screen.findByRole('heading', { name: 'No pudimos procesar el pago' }),
@@ -164,6 +182,7 @@ describe('StatusPage', () => {
     serve(withStatus('VOIDED'));
     const { store } = renderApp(path, {
       checkout: { ...checkout, item: { ...item, variantId: 'other' }, transactionId: null },
+      purchases,
     });
 
     expect(await screen.findByRole('heading', { name: 'Pago anulado' })).toBeInTheDocument();
@@ -176,7 +195,7 @@ describe('StatusPage', () => {
 
   it('shows the product with fresh stock after the payment', async () => {
     const calls = serve({ body: transaction });
-    const { router } = renderApp(`/productos/${coffee.id}`, { checkout });
+    const { router } = renderApp(`/productos/${coffee.id}`, { checkout, purchases });
     await screen.findByRole('heading', { name: coffee.name });
 
     await act(() => router.navigate(path));
@@ -189,7 +208,7 @@ describe('StatusPage', () => {
 
   it('tells the customer when the payment does not exist', async () => {
     serve({ status: 404, body: { code: 'TRANSACTION_NOT_FOUND', message: 'not found' } });
-    renderApp(path);
+    renderApp(path, { purchases });
 
     expect(
       await screen.findByRole('heading', { name: 'No encontramos este pago' }),
@@ -197,9 +216,25 @@ describe('StatusPage', () => {
     expect(screen.getByRole('link', { name: 'Volver a la tienda' })).toHaveAttribute('href', '/');
   });
 
+  it('does not reveal a payment made from another browser', () => {
+    const calls = serve({ body: transaction });
+    renderApp(path, { checkout });
+
+    expect(screen.getByRole('heading', { name: 'No encontramos este pago' })).toBeInTheDocument();
+    expect(calls.transaction).toBe(0);
+  });
+
+  it('proves to the API that this browser made the payment', async () => {
+    const calls = serve({ body: transaction });
+    renderApp(path, { checkout, purchases });
+
+    await screen.findByRole('heading', { name: '¡Gracias por su compra!' });
+    expect(calls.tokens).toEqual([ACCESS_TOKEN]);
+  });
+
   it('retries when the payment could not be loaded', async () => {
     serve({ status: 503, body: { code: 'UNAVAILABLE', message: 'down' } }, { body: transaction });
-    renderApp(path, { checkout });
+    renderApp(path, { checkout, purchases });
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('button', { name: 'Reintentar' }));

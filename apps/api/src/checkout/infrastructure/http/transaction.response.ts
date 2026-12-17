@@ -98,3 +98,20 @@ export class TransactionResponse {
     });
   }
 }
+
+export class CreatedTransactionResponse extends TransactionResponse {
+  @ApiProperty({
+    example: 'q0J7m3Yh2b1kXcV9sT4uN8pR6wE5aZ0dF1gH2jK3lM4',
+    description: 'Only returned on creation; required to read the transaction later',
+  })
+  accessToken!: string;
+
+  static withAccessToken(
+    transaction: Transaction,
+    accessToken: string,
+  ): CreatedTransactionResponse {
+    return Object.assign(new CreatedTransactionResponse(), TransactionResponse.from(transaction), {
+      accessToken,
+    });
+  }
+}

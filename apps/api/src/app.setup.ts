@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 
+import { TRANSACTION_TOKEN_HEADER } from './checkout/infrastructure/http/transaction-token.header';
 import type { Env } from './config/env';
 import { env } from './config/env';
 import type { ErrorBody } from './shared/infrastructure/http/error-body';
@@ -20,7 +21,12 @@ export function configureApp(app: INestApplication, config: Env = env): void {
   app.enableCors({
     origin: [...config.CORS_ORIGINS],
     methods: ['GET', 'POST', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Idempotency-Key', REQUEST_ID_HEADER],
+    allowedHeaders: [
+      'Content-Type',
+      'Idempotency-Key',
+      TRANSACTION_TOKEN_HEADER,
+      REQUEST_ID_HEADER,
+    ],
     exposedHeaders: [REQUEST_ID_HEADER],
     maxAge: 600,
   });
