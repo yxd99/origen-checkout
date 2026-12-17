@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router';
 
 import { LockIcon } from '../shared/ui/LockIcon';
+import { Logo } from '../shared/ui/Logo';
 import { STORE_NAME } from './brand';
 
 const CONTAINER = 'mx-auto w-full max-w-page px-4 sm:px-6';
@@ -18,11 +19,8 @@ export function AppLayout() {
         <div
           className={`${CONTAINER} flex min-h-16 flex-wrap items-center justify-between gap-4 py-2`}
         >
-          <Link
-            to="/"
-            className="font-display text-[1.375rem] font-bold text-ink no-underline hover:text-ink"
-          >
-            {STORE_NAME}
+          <Link to="/" className="rounded-s text-[1.625rem] leading-none no-underline">
+            <Logo name={STORE_NAME} />
           </Link>
           <span className="flex items-center gap-2 text-sm text-muted">
             <LockIcon />
