@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 const domain = z.string().regex(/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/, 'Must be a domain name');
 
+const optionalUrl = z.union([z.literal(''), z.url({ protocol: /^https$/ })]).default('');
+
 const envSchema = z.object({
   AVAILABILITY_ZONES: z
     .string()
@@ -18,6 +20,12 @@ const envSchema = z.object({
     .string()
     .regex(/^(?:\/[\w.-]+)+$/)
     .default('/payments/production'),
+  API_SENTRY_DSN: optionalUrl,
+  WEB_SENTRY_DSN: optionalUrl,
+  SENTRY_RELEASE: z
+    .string()
+    .regex(/^[\w.-]*$/)
+    .default(''),
   DEPLOY_REPOSITORY: z.string().regex(/^[\w.-]+@\d+\/[\w.-]+@\d+$/),
   BUDGET_ALERT_EMAIL: z.email(),
   MONTHLY_BUDGET_USD: z.coerce.number().positive().default(10),

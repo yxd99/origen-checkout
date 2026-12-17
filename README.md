@@ -157,14 +157,25 @@ The store has no sign-in, so each purchase is tied to the browser that made it:
 
 The token opens a single purchase and does not identify a person. A store with accounts would replace it with real authentication.
 
+## Observability
+
+The API and the web report to [Sentry](https://sentry.io), each to its own project, with the same environment and release (the deployed commit).
+
+- **Errors:** unexpected API failures, database and gateway outages, rendering errors, and requests that never reach the API. Expected errors, such as a declined card, are not reported.
+- **Traces:** the browser starts a trace and the API continues it, so one view goes from the page to the SQL query. In production, 10% of the visits are traced.
+- **Logs:** the API logs go to CloudWatch and Sentry. Each request has an `X-Request-Id`, which is also a tag on its errors.
+- **Privacy:** headers, cookies, request bodies, query parameters and local variables are never sent. Tests check that card data and tokens stay out.
+
+Monitoring is off when the DSN is empty. Set `SENTRY_DSN` in the API, `VITE_SENTRY_DSN` in the web, and `API_SENTRY_DSN` and `WEB_SENTRY_DSN` for the deployment.
+
 ## Tests
 
 | Workspace         | Tests | Statements | Branches | Functions |  Lines |
 | ----------------- | ----: | ---------: | -------: | --------: | -----: |
-| `apps/api`        |   154 |     98.76% |   95.61% |    98.23% | 99.30% |
-| `apps/web`        |   130 |     99.48% |   96.50% |    96.34% | 99.48% |
+| `apps/api`        |   158 |     98.43% |   94.53% |    98.30% | 99.12% |
+| `apps/web`        |   134 |     99.49% |   96.41% |    96.42% | 99.49% |
 | `packages/shared` |    61 |     95.08% |     100% |      100% |   100% |
-| `apps/infra`      |    32 |     89.65% |     100% |    86.36% | 89.15% |
+| `apps/infra`      |    35 |     90.00% |     100% |    86.95% | 89.53% |
 
 All of them use Jest, and the build fails if coverage drops below 80%. Run them with `pnpm test:cov`.
 
@@ -194,7 +205,7 @@ The store opens at http://localhost:5173 and Swagger at http://localhost:3000/do
 
 `main` only accepts signed commits that arrive through a pull request with every check passing: format, lint, types, tests and build. Deploying is a separate, manual step: the **Deploy** workflow runs only from `main` and only after the checks pass.
 
-Each release runs the migrations and the seed, starts the new version and waits for it to be healthy. If it is not, the previous version comes back and the deployment fails.
+Each release runs the migrations and the seed, starts the new version and waits for it to be healthy. If it is not, the previous version comes back and the deployment fails. The web is published after the API, so it never calls an older version of it.
 
 The settings are listed in `apps/infra/.env.example`.
 

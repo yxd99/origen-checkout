@@ -157,14 +157,25 @@ La tienda no tiene inicio de sesión, así que cada compra queda ligada al naveg
 
 El token da acceso a una sola compra y no identifica a una persona. Una tienda con cuentas lo reemplazaría por autenticación real.
 
+## Observabilidad
+
+La API y la web envían sus datos a [Sentry](https://sentry.io), cada una a su propio proyecto, con el mismo entorno y la misma versión (el commit desplegado).
+
+- **Errores:** fallas inesperadas de la API, caídas de la base de datos o de la pasarela, errores al mostrar una página y solicitudes que no llegan a la API. Los errores esperados, como una tarjeta rechazada, no se reportan.
+- **Trazas:** el navegador inicia la traza y la API la continúa, así que una sola vista va desde la página hasta la consulta SQL. En producción se registra el 10 % de las visitas.
+- **Logs:** los de la API van a CloudWatch y a Sentry. Cada solicitud tiene un `X-Request-Id`, que también aparece como etiqueta en sus errores.
+- **Privacidad:** nunca se envían encabezados, cookies, cuerpos de las solicitudes, parámetros de consulta ni variables locales. Las pruebas comprueban que los datos de la tarjeta y los tokens no salgan.
+
+Si el DSN está vacío, el monitoreo queda desactivado. Se configura con `SENTRY_DSN` en la API, `VITE_SENTRY_DSN` en la web, y `API_SENTRY_DSN` y `WEB_SENTRY_DSN` para el despliegue.
+
 ## Pruebas
 
 | Carpeta           | Pruebas | Sentencias |   Ramas | Funciones |  Líneas |
 | ----------------- | ------: | ---------: | ------: | --------: | ------: |
-| `apps/api`        |     154 |    98,76 % | 95,61 % |   98,23 % | 99,30 % |
-| `apps/web`        |     130 |    99,48 % | 96,50 % |   96,34 % | 99,48 % |
+| `apps/api`        |     158 |    98,43 % | 94,53 % |   98,30 % | 99,12 % |
+| `apps/web`        |     134 |    99,49 % | 96,41 % |   96,42 % | 99,49 % |
 | `packages/shared` |      61 |    95,08 % |   100 % |     100 % |   100 % |
-| `apps/infra`      |      32 |    89,65 % |   100 % |   86,36 % | 89,15 % |
+| `apps/infra`      |      35 |    90,00 % |   100 % |   86,95 % | 89,53 % |
 
 Todas usan Jest, y la verificación falla si la cobertura baja del 80 %. Se ejecutan con `pnpm test:cov`.
 
@@ -194,7 +205,7 @@ La tienda abre en http://localhost:5173 y Swagger en http://localhost:3000/docs.
 
 `main` solo acepta commits firmados que lleguen por un pull request con todas las verificaciones aprobadas: formato, lint, tipos, pruebas y compilación. Desplegar es un paso aparte y manual: el workflow **Deploy** solo corre desde `main` y solo después de que pasan las verificaciones.
 
-Cada versión ejecuta las migraciones y el seed, inicia la versión nueva y espera a que responda bien. Si no lo hace, vuelve la versión anterior y el despliegue falla.
+Cada versión ejecuta las migraciones y el seed, inicia la versión nueva y espera a que responda bien. Si no lo hace, vuelve la versión anterior y el despliegue falla. La web se publica después de la API, así que nunca llama a una versión más vieja de ella.
 
 La configuración está en `apps/infra/.env.example`.
 

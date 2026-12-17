@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { getIsolationScope } from '@sentry/nestjs';
 import type { NextFunction, Request, Response } from 'express';
 
 export const REQUEST_ID_HEADER = 'X-Request-Id';
@@ -11,5 +12,6 @@ export function requestId(request: Request, response: Response, next: NextFuncti
   const id = incoming && VALID_REQUEST_ID.test(incoming) ? incoming : randomUUID();
   request.headers[REQUEST_ID_HEADER.toLowerCase()] = id;
   response.setHeader(REQUEST_ID_HEADER, id);
+  getIsolationScope().setTag('request_id', id);
   next();
 }

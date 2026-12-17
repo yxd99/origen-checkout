@@ -157,6 +157,8 @@ export class ApiStack extends Stack {
           PARAMETER_PATH: config.PARAMETER_PATH,
           GATEWAY_BASE_URL: config.GATEWAY_BASE_URL,
           WEB_ORIGIN: `https://${config.WEB_DOMAIN}`,
+          SENTRY_DSN: config.API_SENTRY_DSN,
+          SENTRY_RELEASE: config.SENTRY_RELEASE,
           LOG_GROUP: logGroup.logGroupName,
         }),
         executionTimeout: [String(DEPLOY_TIMEOUT.toSeconds())],

@@ -45,6 +45,9 @@ jobs:
           PARAMETER_PATH: ${{ vars.PARAMETER_PATH }}
           MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD }}
           DEPLOY_REPOSITORY: ${{ vars.DEPLOY_REPOSITORY }}
+          API_SENTRY_DSN: ${{ vars.API_SENTRY_DSN }}
+          WEB_SENTRY_DSN: ${{ vars.WEB_SENTRY_DSN }}
+          SENTRY_RELEASE: ${{ github.sha }}
           CERTIFICATE_ARN: ${{ secrets.CERTIFICATE_ARN }}
           GATEWAY_BASE_URL: ${{ secrets.GATEWAY_BASE_URL }}
           BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}

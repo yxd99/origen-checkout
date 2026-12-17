@@ -18,6 +18,7 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@reduxjs/toolkit": "^2.16.0",
     "@repo/shared": "workspace:*",
+    "@sentry/react": "^11.26.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.1",

@@ -42,6 +42,13 @@ describe('loadEnv', () => {
     expect(env.SWAGGER_ENABLED).toBe(false);
   });
 
+  it('treats empty monitoring variables as not configured', () => {
+    const env = loadEnv({ ...required, SENTRY_DSN: '', SENTRY_RELEASE: '' });
+
+    expect(env.SENTRY_DSN).toBeUndefined();
+    expect(env.SENTRY_RELEASE).toBeUndefined();
+  });
+
   it('returns a frozen object', () => {
     expect(Object.isFrozen(loadEnv(required))).toBe(true);
   });

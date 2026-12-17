@@ -65,7 +65,14 @@ describe('API bootstrap (e2e)', () => {
   });
 
   it('lets the web app send its custom headers across origins', async () => {
-    const headers = ['Content-Type', 'Idempotency-Key', 'X-Request-Id', 'X-Transaction-Token'];
+    const headers = [
+      'Content-Type',
+      'Idempotency-Key',
+      'X-Request-Id',
+      'X-Transaction-Token',
+      'sentry-trace',
+      'baggage',
+    ];
 
     const preflight = await request(app.getHttpServer())
       .options('/api/transactions/0193f1a2-7c4e-7a3b-9d10-2f6f5d3c9e01')

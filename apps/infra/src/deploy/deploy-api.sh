@@ -62,6 +62,8 @@ install -m 600 /dev/null "$ENV_FILE"
   echo SWAGGER_ENABLED=true
   echo "CORS_ORIGINS=$WEB_ORIGIN"
   echo "GATEWAY_BASE_URL=$GATEWAY_BASE_URL"
+  echo "SENTRY_DSN=$SENTRY_DSN"
+  echo "SENTRY_RELEASE=$SENTRY_RELEASE"
   echo "DATABASE_URL=$app_url"
 } >>"$ENV_FILE"
 for name in "${SECRETS[@]}"; do

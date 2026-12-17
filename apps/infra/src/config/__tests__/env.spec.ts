@@ -20,6 +20,8 @@ describe('loadConfig', () => {
     ['MACHINE_IMAGE_ID', undefined],
     ['BUDGET_ALERT_EMAIL', 'not-an-email'],
     ['MONTHLY_BUDGET_USD', '0'],
+    ['API_SENTRY_DSN', 'http://public@errors.example.com/1'],
+    ['SENTRY_RELEASE', "a'b"],
     ['DEPLOY_REPOSITORY', 'owner/shop'],
     ['DEPLOY_REPOSITORY', 'owner@1/*'],
   ])('rejects an invalid %s', (name, value) => {

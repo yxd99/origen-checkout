@@ -1,6 +1,8 @@
 import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
+import { withIsolationScope } from '@sentry/nestjs';
 
+import { reportError } from '../../../shared/infrastructure/monitoring/monitoring';
 import type { ReconcilePendingTransactionsUseCase } from '../../application/reconcile-pending-transactions.use-case';
 
 export class ReconciliationScheduler implements OnApplicationBootstrap, OnModuleDestroy {
@@ -15,7 +17,7 @@ export class ReconciliationScheduler implements OnApplicationBootstrap, OnModule
 
   onApplicationBootstrap(): void {
     if (this.intervalMs <= 0) return;
-    this.timer = setInterval(() => void this.run(), this.intervalMs);
+    this.timer = setInterval(() => void withIsolationScope(() => this.run()), this.intervalMs);
     this.timer.unref();
   }
 
@@ -38,6 +40,7 @@ export class ReconciliationScheduler implements OnApplicationBootstrap, OnModule
       this.logger.error(
         `Reconciliation crashed: ${cause instanceof Error ? cause.message : String(cause)}`,
       );
+      reportError(cause);
     } finally {
       this.running = false;
     }
