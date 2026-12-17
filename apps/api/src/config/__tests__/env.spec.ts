@@ -10,6 +10,7 @@ const required = {
   GATEWAY_PRIVATE_KEY: 'prv_test_key',
   GATEWAY_INTEGRITY_SECRET: 'test_integrity_secret',
   GATEWAY_EVENTS_SECRET: 'test_events_secret',
+  TRANSACTION_ACCESS_SECRET: 'test_transaction_access_secret_0123456789',
 };
 
 describe('loadEnv', () => {
@@ -85,6 +86,15 @@ describe('payment gateway settings', () => {
     );
     expect(() => loadEnv({ ...required, GATEWAY_PRIVATE_KEY: undefined })).toThrow(
       /GATEWAY_PRIVATE_KEY/,
+    );
+  });
+
+  it('requires a transaction access secret of at least 32 characters', () => {
+    expect(() => loadEnv({ ...required, TRANSACTION_ACCESS_SECRET: undefined })).toThrow(
+      /TRANSACTION_ACCESS_SECRET/,
+    );
+    expect(() => loadEnv({ ...required, TRANSACTION_ACCESS_SECRET: 'too-short' })).toThrow(
+      /TRANSACTION_ACCESS_SECRET/,
     );
   });
 

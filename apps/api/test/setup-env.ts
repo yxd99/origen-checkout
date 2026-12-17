@@ -6,4 +6,5 @@ process.env.GATEWAY_PUBLIC_KEY ??= 'pub_test_key';
 process.env.GATEWAY_PRIVATE_KEY ??= 'prv_test_key';
 process.env.GATEWAY_INTEGRITY_SECRET ??= 'test_integrity_secret';
 process.env.GATEWAY_EVENTS_SECRET ??= 'test_events_secret';
+process.env.TRANSACTION_ACCESS_SECRET ??= 'test_transaction_access_secret_0123456789';
 process.env.RECONCILE_INTERVAL_MS ??= '0';
