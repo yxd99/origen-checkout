@@ -53,7 +53,12 @@ describe('ProductPage', () => {
   it('caps the quantity at the units in stock', async () => {
     serve();
     renderApp(`/productos/${coffee.id}`, {
-      checkout: { item: { productId: coffee.id, variantId: largeGround!.id, quantity: 3 } },
+      checkout: {
+        item: { productId: coffee.id, variantId: largeGround!.id, quantity: 3 },
+        contact: null,
+        transactionId: null,
+        paymentAttemptKey: null,
+      },
     });
 
     const more = await screen.findByRole('button', { name: 'Agregar una unidad' });
@@ -67,7 +72,12 @@ describe('ProductPage', () => {
   it('lowers the quantity and keeps at least one unit', async () => {
     serve();
     renderApp(`/productos/${coffee.id}`, {
-      checkout: { item: { productId: coffee.id, variantId: largeBeans!.id, quantity: 2 } },
+      checkout: {
+        item: { productId: coffee.id, variantId: largeBeans!.id, quantity: 2 },
+        contact: null,
+        transactionId: null,
+        paymentAttemptKey: null,
+      },
     });
 
     const less = await screen.findByRole('button', { name: 'Quitar una unidad' });
@@ -81,7 +91,12 @@ describe('ProductPage', () => {
     const { store } =
       (serve(),
       renderApp(`/productos/${coffee.id}`, {
-        checkout: { item: { productId: coffee.id, variantId: smallBeans!.id, quantity: 8 } },
+        checkout: {
+          item: { productId: coffee.id, variantId: smallBeans!.id, quantity: 8 },
+          contact: null,
+          transactionId: null,
+          paymentAttemptKey: null,
+        },
       }));
 
     await userEvent.click(await screen.findByRole('radio', { name: 'Molido' }));

@@ -40,3 +40,6 @@ export const selectOption = (
   );
   return sameOtherChoices ?? candidates[0] ?? current;
 };
+
+export const variantLabel = (variant: ProductVariant): string | null =>
+  variant.options.length > 0 ? variant.options.map((option) => option.value).join(' · ') : null;

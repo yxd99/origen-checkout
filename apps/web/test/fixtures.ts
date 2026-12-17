@@ -75,10 +75,22 @@ export const grinder: Product = {
 
 export const checkoutConfig = {
   publicKey: 'pub_test_key',
+  gatewayBaseUrl: 'https://gateway.test/v1',
   baseFeeInCents: 200_000,
   deliveryFeeInCents: 1_000_000,
   acceptanceToken: 'acceptance-token',
   acceptancePermalink: 'https://gateway.example/terms.pdf',
   personalDataAuthToken: 'personal-data-token',
   personalDataAuthPermalink: 'https://gateway.example/personal-data.pdf',
+};
+
+export const contact = {
+  fullName: 'Yesid Hernandez',
+  email: 'yesid@example.com',
+  phoneNumber: '3001234567',
+  departmentCode: '63',
+  municipalityCode: '63001',
+  addressLine1: 'Calle 21 # 14-30',
+  addressLine2: 'Apto 402',
+  postalCode: '630004',
 };

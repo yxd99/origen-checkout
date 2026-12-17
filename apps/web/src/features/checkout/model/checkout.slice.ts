@@ -7,11 +7,30 @@ export interface CheckoutItem {
   quantity: number;
 }
 
-export interface CheckoutState {
-  item: CheckoutItem | null;
+export interface ContactDetails {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  departmentCode: string;
+  municipalityCode: string;
+  addressLine1: string;
+  addressLine2: string;
+  postalCode: string;
 }
 
-const initialState: CheckoutState = { item: null };
+export interface CheckoutState {
+  item: CheckoutItem | null;
+  contact: ContactDetails | null;
+  transactionId: string | null;
+  paymentAttemptKey: string | null;
+}
+
+const initialState: CheckoutState = {
+  item: null,
+  contact: null,
+  transactionId: null,
+  paymentAttemptKey: null,
+};
 
 const checkoutSlice = createSlice({
   name: 'checkout',
@@ -19,15 +38,40 @@ const checkoutSlice = createSlice({
   reducers: {
     itemSelected(state, action: PayloadAction<CheckoutItem>) {
       state.item = action.payload;
+      state.transactionId = null;
+      state.paymentAttemptKey = null;
     },
     quantityChanged(state, action: PayloadAction<number>) {
-      if (state.item) state.item.quantity = action.payload;
+      if (!state.item) return;
+      state.item.quantity = action.payload;
+      state.paymentAttemptKey = null;
     },
-    checkoutReset() {
-      return initialState;
+    contactSaved(state, action: PayloadAction<ContactDetails>) {
+      state.contact = action.payload;
+    },
+    transactionCreated(state, action: PayloadAction<string>) {
+      state.transactionId = action.payload;
+      state.paymentAttemptKey = null;
+    },
+    paymentAttemptStarted(state, action: PayloadAction<string>) {
+      state.paymentAttemptKey = action.payload;
+    },
+    paymentAttemptCleared(state) {
+      state.paymentAttemptKey = null;
+    },
+    checkoutReset(state) {
+      return { ...initialState, contact: state.contact };
     },
   },
 });
 
-export const { itemSelected, quantityChanged, checkoutReset } = checkoutSlice.actions;
+export const {
+  itemSelected,
+  quantityChanged,
+  contactSaved,
+  transactionCreated,
+  paymentAttemptStarted,
+  paymentAttemptCleared,
+  checkoutReset,
+} = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;

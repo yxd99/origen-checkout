@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { CheckoutState } from '../features/checkout/model/checkout.slice';
 import type { AppStore } from './store';
 
-export const CHECKOUT_STORAGE_KEY = 'checkout:v1';
+export const CHECKOUT_STORAGE_KEY = 'checkout:v2';
 
 type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -15,6 +15,20 @@ const checkoutSchema = z.object({
       quantity: z.number().int().positive(),
     })
     .nullable(),
+  contact: z
+    .object({
+      fullName: z.string(),
+      email: z.string(),
+      phoneNumber: z.string(),
+      departmentCode: z.string(),
+      municipalityCode: z.string(),
+      addressLine1: z.string(),
+      addressLine2: z.string(),
+      postalCode: z.string(),
+    })
+    .nullable(),
+  transactionId: z.string().nullable(),
+  paymentAttemptKey: z.string().nullable().default(null),
 });
 
 export function loadCheckout(storage: KeyValueStorage): CheckoutState | undefined {
