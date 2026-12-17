@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { reportError } from '../../../shared/lib/monitoring';
 import type { CardDetails } from '../model/payment-form';
 
 export interface TokenizationSettings {
@@ -11,6 +12,11 @@ export type TokenizationResult =
   { ok: true; token: string } | { ok: false; reason: 'rejected' | 'unavailable' };
 
 const tokenResponse = z.object({ data: z.object({ id: z.string().startsWith('tok_') }) });
+
+const unavailable = (): TokenizationResult => {
+  reportError('Card tokenization unavailable');
+  return { ok: false, reason: 'unavailable' };
+};
 
 export async function tokenizeCard(
   { gatewayBaseUrl, publicKey }: TokenizationSettings,
@@ -29,12 +35,10 @@ export async function tokenizeCard(
       }),
     });
     if (response.status >= 400 && response.status < 500) return { ok: false, reason: 'rejected' };
-    if (!response.ok) return { ok: false, reason: 'unavailable' };
+    if (!response.ok) return unavailable();
     const parsed = tokenResponse.safeParse(await response.json());
-    return parsed.success
-      ? { ok: true, token: parsed.data.data.id }
-      : { ok: false, reason: 'unavailable' };
+    return parsed.success ? { ok: true, token: parsed.data.data.id } : unavailable();
   } catch {
-    return { ok: false, reason: 'unavailable' };
+    return unavailable();
   }
 }
