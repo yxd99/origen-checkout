@@ -13,7 +13,6 @@ export const paymentSchema = z.object({
   personalDataAuthToken: z.string().min(1),
 });
 
-/** Body of the request that creates a transaction in our API. */
 export const createTransactionSchema = z.object({
   productId: z.uuid(),
   quantity: z.number().int().min(1).max(MAX_UNITS_PER_ORDER),

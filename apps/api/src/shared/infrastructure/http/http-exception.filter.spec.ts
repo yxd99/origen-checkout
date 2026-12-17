@@ -2,7 +2,7 @@ import type { ArgumentsHost } from '@nestjs/common';
 import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import type { ErrorBody } from './http-exception.filter.js';
+import type { ErrorBody } from './error-body.js';
 import { HttpExceptionFilter } from './http-exception.filter.js';
 
 function createHost() {

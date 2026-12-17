@@ -25,10 +25,6 @@ export function isValidLuhn(cardNumber: string): boolean {
   return sum % 10 === 0;
 }
 
-/**
- * Detects the brand from the leading digits, so it also works while the user is typing.
- * Mastercard uses the 51-55 and 2221-2720 ranges.
- */
 export function detectCardBrand(cardNumber: string): CardBrand | null {
   const digits = sanitizeCardNumber(cardNumber);
   if (digits.startsWith('4')) return 'VISA';

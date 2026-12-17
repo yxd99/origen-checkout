@@ -16,6 +16,9 @@ const originList = z
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  DATABASE_URL: z
+    .url()
+    .refine((url) => url.startsWith('postgresql://'), 'Must be a PostgreSQL URL'),
   CORS_ORIGINS: originList,
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(60),
