@@ -22,6 +22,7 @@ const envSchema = z.object({
   CORS_ORIGINS: originList,
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(60),
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
   SWAGGER_ENABLED: booleanString.default(true),
   GATEWAY_BASE_URL: z.url(),
   GATEWAY_PUBLIC_KEY: z.string().startsWith('pub_'),

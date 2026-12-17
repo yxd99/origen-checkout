@@ -136,4 +136,23 @@ describe('Configurable behavior (e2e)', () => {
     expect(throttled.body).toMatchObject({ statusCode: 429, error: 'Too Many Requests' });
     await request(server).get('/api/health').expect(200);
   });
+
+  it('limits each client behind a trusted proxy on its own', async () => {
+    app = await createApp(loadEnv({ ...baseConfig, THROTTLE_LIMIT: '1', TRUSTED_PROXY_HOPS: '1' }));
+    const server = app.getHttpServer();
+    const visit = (forwardedFor: string) =>
+      request(server).get('/api/unknown').set('X-Forwarded-For', forwardedFor);
+
+    await visit('203.0.113.1').expect(404);
+    await visit('203.0.113.2').expect(404);
+    await visit('198.51.100.9, 203.0.113.1').expect(429);
+  });
+
+  it('ignores forwarded addresses when no proxy is trusted', async () => {
+    app = await createApp(loadEnv({ ...baseConfig, THROTTLE_LIMIT: '1' }));
+    const server = app.getHttpServer();
+
+    await request(server).get('/api/unknown').set('X-Forwarded-For', '203.0.113.1').expect(404);
+    await request(server).get('/api/unknown').set('X-Forwarded-For', '203.0.113.2').expect(429);
+  });
 });

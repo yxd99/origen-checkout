@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { HttpStatus } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { Application } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 
@@ -16,6 +17,8 @@ export const API_PREFIX = 'api';
 const HEALTH_PATH = `/${API_PREFIX}/health`;
 
 export function configureApp(app: INestApplication, config: Env = env): void {
+  const http = app.getHttpAdapter().getInstance() as Application;
+  http.set('trust proxy', config.TRUSTED_PROXY_HOPS);
   app.use(requestId);
   app.use(helmet());
   app.enableCors({
