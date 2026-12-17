@@ -11,6 +11,11 @@ import { env, loadEnv } from '../src/config/env.js';
 const baseConfig = {
   CORS_ORIGINS: 'http://localhost:5173',
   DATABASE_URL: 'postgresql://payments:payments@localhost:5432/payments',
+  GATEWAY_BASE_URL: 'https://sandbox.gateway.test/v1',
+  GATEWAY_PUBLIC_KEY: 'pub_test_key',
+  GATEWAY_PRIVATE_KEY: 'prv_test_key',
+  GATEWAY_INTEGRITY_SECRET: 'test_integrity_secret',
+  GATEWAY_EVENTS_SECRET: 'test_events_secret',
 };
 
 async function createApp(config: Env = env): Promise<INestApplication> {
