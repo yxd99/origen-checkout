@@ -18,10 +18,6 @@ function assertAmount(name: string, value: number): void {
   }
 }
 
-/**
- * Computes the payment summary. Amounts are integers in cents, the unit the
- * payment gateway expects, so no floating point rounding is involved.
- */
 export function calculateCheckoutTotal(input: CheckoutTotalInput): CheckoutTotal {
   if (!Number.isInteger(input.quantity) || input.quantity < 1) {
     throw new RangeError('quantity must be a positive integer');

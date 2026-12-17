@@ -17,10 +17,6 @@ export const cardExpirySchema = z
   .refine((value) => parseExpiry(value) !== null, { message: 'Use MM/YY format', abort: true })
   .refine((value) => !isCardExpired(parseExpiry(value)!), { message: 'Card is expired' });
 
-/**
- * Card data as typed in the checkout form. It is only used client-side to tokenize the
- * card with the gateway; the raw card data never reaches our API.
- */
 export const cardFormSchema = z.object({
   number: cardNumberSchema,
   holderName: z
