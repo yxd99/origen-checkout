@@ -6,6 +6,12 @@ export class CheckoutConfigResponse {
   @ApiProperty({ description: 'Public key used by the browser to tokenize the card' })
   publicKey!: string;
 
+  @ApiProperty({
+    format: 'uri',
+    description: 'Payment gateway API base URL where the browser tokenizes the card',
+  })
+  gatewayBaseUrl!: string;
+
   @ApiProperty({ example: 200_000 })
   baseFeeInCents!: number;
 

@@ -62,6 +62,7 @@ describe('Checkout (e2e)', () => {
 
     expect(response.body).toEqual({
       publicKey: 'pub_test_key',
+      gatewayBaseUrl: 'https://sandbox.gateway.test/v1',
       baseFeeInCents: 200_000,
       deliveryFeeInCents: 1_000_000,
       acceptanceToken: 'acc',
