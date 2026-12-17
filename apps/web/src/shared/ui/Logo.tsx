@@ -1,5 +1,7 @@
 import { cx } from '../lib/cx';
 
+import { BeanMark } from './BeanMark';
+
 interface LogoProps {
   name: string;
   className?: string;
@@ -14,28 +16,7 @@ export function Logo({ name, className }: LogoProps) {
       )}
     >
       <span className="sr-only">{name}</span>
-      <svg
-        viewBox="1.5 0.5 29 31"
-        aria-hidden="true"
-        className="mr-[0.02em] h-[0.76em] w-auto self-baseline translate-y-[0.02em] text-accent"
-      >
-        <ellipse
-          cx="16"
-          cy="16"
-          rx="12"
-          ry="13"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="5"
-        />
-        <path
-          d="M14.4 7c-2 4.6 4 9.6-.8 18"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </svg>
+      <BeanMark className="mr-[0.02em] h-[0.76em] w-auto self-baseline translate-y-[0.02em] text-accent" />
       <span aria-hidden="true">{name.slice(1)}</span>
     </span>
   );
