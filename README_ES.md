@@ -173,7 +173,7 @@ Si el DSN está vacío, el monitoreo queda desactivado. Se configura con `SENTRY
 | Carpeta           | Pruebas | Sentencias |   Ramas | Funciones |  Líneas |
 | ----------------- | ------: | ---------: | ------: | --------: | ------: |
 | `apps/api`        |     158 |    98,43 % | 94,53 % |   98,30 % | 99,12 % |
-| `apps/web`        |     134 |    99,49 % | 96,41 % |   96,42 % | 99,49 % |
+| `apps/web`        |     138 |    99,49 % | 96,23 % |   96,42 % | 99,49 % |
 | `packages/shared` |      61 |    95,08 % |   100 % |     100 % |   100 % |
 | `apps/infra`      |      35 |    90,00 % |   100 % |   86,95 % | 89,53 % |
 

@@ -173,7 +173,7 @@ Monitoring is off when the DSN is empty. Set `SENTRY_DSN` in the API, `VITE_SENT
 | Workspace         | Tests | Statements | Branches | Functions |  Lines |
 | ----------------- | ----: | ---------: | -------: | --------: | -----: |
 | `apps/api`        |   158 |     98.43% |   94.53% |    98.30% | 99.12% |
-| `apps/web`        |   134 |     99.49% |   96.41% |    96.42% | 99.49% |
+| `apps/web`        |   138 |     99.49% |   96.23% |    96.42% | 99.49% |
 | `packages/shared` |    61 |     95.08% |     100% |      100% |   100% |
 | `apps/infra`      |    35 |     90.00% |     100% |    86.95% | 89.53% |
 
