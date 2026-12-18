@@ -100,6 +100,15 @@ describe('PaymentPage', () => {
     );
   });
 
+  it('mentions the card data only next to the review buttons, not in a page footer', async () => {
+    serve();
+    renderApp('/pago', { checkout });
+    await submitButton();
+
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+    expect(screen.queryByText(/procesados por la pasarela/)).not.toBeInTheDocument();
+  });
+
   it('keeps the review buttons disabled until every required field has a value', async () => {
     serve();
     renderApp('/pago', { checkout });
