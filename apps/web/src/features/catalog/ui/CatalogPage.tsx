@@ -46,7 +46,7 @@ export function CatalogPage() {
       {products && products.length > 0 && (
         <ul className={GRID}>
           {products.map((product) => (
-            <li key={product.id}>
+            <li key={product.id} className="row-span-3 grid grid-rows-subgrid gap-2.5">
               <ProductCard product={product} />
             </li>
           ))}

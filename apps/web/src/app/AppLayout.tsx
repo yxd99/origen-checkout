@@ -46,13 +46,6 @@ export function AppLayout() {
       <main id="contenido" tabIndex={-1} className={`${CONTAINER} flex-1 py-8 sm:py-12`}>
         <Outlet />
       </main>
-      <footer className="border-t border-line bg-surface">
-        <div
-          className={`${CONTAINER} flex flex-wrap justify-between gap-x-6 gap-y-2 py-6 text-sm text-muted`}
-        >
-          <p>Pagos con tarjeta procesados por la pasarela. No guardamos los datos de su tarjeta.</p>
-        </div>
-      </footer>
     </div>
   );
 }

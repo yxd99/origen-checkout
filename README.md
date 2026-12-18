@@ -27,7 +27,7 @@ Payments run against the gateway's sandbox, so no real money moves.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-  <img src="docs/architecture.png" alt="The browser loads the React app from CloudFront and S3, and calls the API through a second CloudFront distribution. The API runs in Docker on EC2 in a private subnet, stores data in RDS PostgreSQL in isolated subnets, and reaches the payment gateway through a NAT instance. The card number goes from the browser straight to the gateway. The browser and the API send errors and traces to Sentry. GitHub Actions deploys through CloudFormation." width="100%">
+  <img src="docs/architecture.png" alt="The browser loads the React app from CloudFront and S3, and calls the API through a second CloudFront distribution. The API runs in Docker on EC2 in a private subnet, stores data in RDS PostgreSQL in isolated subnets, and reaches the payment gateway through a NAT instance. The card number goes from the browser straight to the gateway. The browser and the API send errors and traces to Sentry. GitHub Actions signs in with OIDC to an IAM deploy role, which assumes the CDK roles to deploy through CloudFormation." width="100%">
 </picture>
 
 | Workspace         | What it holds                                                           |
@@ -173,7 +173,7 @@ Monitoring is off when the DSN is empty. Set `SENTRY_DSN` in the API, `VITE_SENT
 | Workspace         | Tests | Statements | Branches | Functions |  Lines |
 | ----------------- | ----: | ---------: | -------: | --------: | -----: |
 | `apps/api`        |   158 |     98.43% |   94.53% |    98.30% | 99.12% |
-| `apps/web`        |   134 |     99.49% |   96.41% |    96.42% | 99.49% |
+| `apps/web`        |   138 |     99.49% |   96.23% |    96.42% | 99.49% |
 | `packages/shared` |    61 |     95.08% |     100% |      100% |   100% |
 | `apps/infra`      |    35 |     90.00% |     100% |    86.95% | 89.53% |
 
