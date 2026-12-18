@@ -174,11 +174,21 @@ export function SummaryDialog({
               />
               <span>
                 Acepto los{' '}
-                <a href={summary.acceptancePermalink} target="_blank" rel="noreferrer">
+                <a
+                  href={summary.acceptancePermalink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2"
+                >
                   términos y condiciones
                 </a>{' '}
                 y autorizo el{' '}
-                <a href={summary.personalDataAuthPermalink} target="_blank" rel="noreferrer">
+                <a
+                  href={summary.personalDataAuthPermalink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2"
+                >
                   tratamiento de mis datos personales
                 </a>
                 .

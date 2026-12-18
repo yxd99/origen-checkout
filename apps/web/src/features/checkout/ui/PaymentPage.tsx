@@ -103,6 +103,8 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
     label: name,
   }));
   const brand = detectCardBrand(values.cardNumber);
+  const complete = FIELD_ORDER.every((name) => values[name].trim() !== '');
+  const canReview = complete && !paying;
 
   const change = (patch: Partial<PaymentFormValues>) => {
     const next = { ...values, ...patch };
@@ -176,7 +178,7 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
     : '';
 
   return (
-    <div className="flex flex-col gap-6 pb-36 lg:pb-0">
+    <div className="flex flex-col gap-6">
       <CheckoutSteps backTo={`/productos/${item.productId}`} />
 
       {payError && !reviewing && <Alert title={payError} />}
@@ -312,25 +314,28 @@ function PaymentCheckout({ item }: { item: CheckoutItem }) {
               />
             </div>
           </fieldset>
+
+          {summary && (
+            <div className="flex flex-col gap-2 lg:hidden">
+              <Button type="submit" disabled={!canReview} className="w-full">
+                {paying
+                  ? 'Procesando pago…'
+                  : `Revisar pedido · ${formatCop(summary.totalInCents)}`}
+              </Button>
+              <SecurePaymentNote />
+            </div>
+          )}
         </form>
 
         <OrderPanel
           paying={paying}
+          canReview={canReview}
           summary={summary}
           imageUrl={product?.imageUrl}
           failed={failed}
           onRetry={retry}
         />
       </div>
-
-      {summary && (
-        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-line bg-surface px-4 pt-3 pb-5 lg:hidden">
-          <Button type="submit" form="payment-form" disabled={paying} className="w-full">
-            {paying ? 'Procesando pago…' : `Revisar pedido · ${formatCop(summary.totalInCents)}`}
-          </Button>
-          <SecurePaymentNote />
-        </div>
-      )}
 
       {reviewing && summary && (
         <SummaryDialog
@@ -383,6 +388,7 @@ function CheckoutSteps({ backTo }: { backTo: string }) {
 interface OrderViewProps {
   summary: OrderSummary | null;
   paying?: boolean;
+  canReview?: boolean;
   imageUrl: string | undefined;
   failed: boolean;
   onRetry: () => void;
@@ -437,7 +443,14 @@ function OrderBrief({ summary, imageUrl, failed, onRetry }: OrderViewProps) {
   );
 }
 
-function OrderPanel({ summary, paying = false, imageUrl, failed, onRetry }: OrderViewProps) {
+function OrderPanel({
+  summary,
+  paying = false,
+  canReview = false,
+  imageUrl,
+  failed,
+  onRetry,
+}: OrderViewProps) {
   return (
     <section
       aria-labelledby="order-heading"
@@ -467,7 +480,7 @@ function OrderPanel({ summary, paying = false, imageUrl, failed, onRetry }: Orde
             baseFeeInCents={summary.baseFeeInCents}
             deliveryFeeInCents={summary.deliveryFeeInCents}
           />
-          <Button type="submit" form="payment-form" disabled={paying} className="w-full">
+          <Button type="submit" form="payment-form" disabled={!canReview} className="w-full">
             {paying ? 'Procesando pago…' : 'Revisar pedido'}
           </Button>
           <SecurePaymentNote />

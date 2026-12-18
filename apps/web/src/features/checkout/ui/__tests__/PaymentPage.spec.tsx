@@ -30,11 +30,9 @@ const serve = ({
 
 const field = (name: string | RegExp) => screen.getByLabelText(name);
 
-const submitButton = async () => {
-  const button = await screen.findByRole('button', { name: 'Revisar pedido' });
-  await waitFor(() => expect(button).toBeEnabled());
-  return button;
-};
+const submitButton = () => screen.findByRole('button', { name: 'Revisar pedido' });
+
+const mobileSubmitButton = () => screen.findByRole('button', { name: /^Revisar pedido · / });
 
 async function fillContact() {
   const user = userEvent.setup();
@@ -102,11 +100,42 @@ describe('PaymentPage', () => {
     );
   });
 
-  it('explains in Spanish what is missing and focuses the first field to fix', async () => {
+  it('keeps the review buttons disabled until every required field has a value', async () => {
+    serve();
+    renderApp('/pago', { checkout });
+    const buttons = [await submitButton(), await mobileSubmitButton()];
+    for (const button of buttons) expect(button).toBeDisabled();
+
+    const user = await fillContact();
+    for (const button of buttons) expect(button).toBeDisabled();
+    await fillCard(user);
+
+    for (const button of buttons) expect(button).toBeEnabled();
+    await user.clear(field('Dirección'));
+    for (const button of buttons) expect(button).toBeDisabled();
+  });
+
+  it('places the mobile review button at the end of the form instead of fixing it to the screen', async () => {
     serve();
     renderApp('/pago', { checkout });
 
-    await userEvent.click(await submitButton());
+    const button = await mobileSubmitButton();
+
+    expect(button.closest('form')).toHaveAttribute('id', 'payment-form');
+    expect(button.closest('.fixed')).toBeNull();
+  });
+
+  it('explains in Spanish what is wrong and focuses the first field to fix', async () => {
+    serve();
+    renderApp('/pago', { checkout });
+    const user = await fillContact();
+    await fillCard(user);
+    await user.clear(field('Nombre completo'));
+    await user.type(field('Nombre completo'), 'Al');
+    await user.clear(field('Número de la tarjeta'));
+    await user.type(field('Número de la tarjeta'), '4242424242424241');
+
+    await user.click(await submitButton());
 
     expect(field('Número de la tarjeta')).toHaveFocus();
     expect(field('Número de la tarjeta')).toHaveAttribute('aria-invalid', 'true');
@@ -239,6 +268,16 @@ describe('PaymentPage', () => {
       'Ya no hay unidades suficientes de este producto.',
     );
     expect(store.getState().checkout.paymentAttemptKey).toBeNull();
+  });
+
+  it('underlines the legal document links so they read as links', async () => {
+    serve();
+    renderApp('/pago', { checkout });
+    const { dialog } = await reviewOrder();
+
+    for (const name of ['términos y condiciones', 'tratamiento de mis datos personales']) {
+      expect(within(dialog).getByRole('link', { name })).toHaveClass('underline');
+    }
   });
 
   it('lets the visitor close the summary to fix the details', async () => {
