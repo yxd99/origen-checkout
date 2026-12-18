@@ -27,7 +27,7 @@ Los pagos usan el ambiente de pruebas de la pasarela, así que no se mueve diner
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-  <img src="docs/architecture.png" alt="El navegador carga la aplicación de React desde CloudFront y S3, y llama a la API por una segunda distribución de CloudFront. La API corre en Docker sobre EC2 en una subred privada, guarda los datos en RDS PostgreSQL en subredes aisladas y llega a la pasarela de pagos por una instancia NAT. El número de la tarjeta va directo del navegador a la pasarela. El navegador y la API envían errores y trazas a Sentry. GitHub Actions despliega con CloudFormation." width="100%">
+  <img src="docs/architecture.png" alt="El navegador carga la aplicación de React desde CloudFront y S3, y llama a la API por una segunda distribución de CloudFront. La API corre en Docker sobre EC2 en una subred privada, guarda los datos en RDS PostgreSQL en subredes aisladas y llega a la pasarela de pagos por una instancia NAT. El número de la tarjeta va directo del navegador a la pasarela. El navegador y la API envían errores y trazas a Sentry. GitHub Actions entra con OIDC a un rol de despliegue de IAM, que asume los roles de CDK para desplegar con CloudFormation." width="100%">
 </picture>
 
 | Carpeta           | Qué contiene                                                                        |
